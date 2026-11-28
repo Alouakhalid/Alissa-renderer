@@ -1,2 +1,1 @@
-{"name":"alissa-video","private":true,"version":"0.1.0","scripts":{"render":"remotion render src/index.ts Short out/short.mp4"},
-"dependencies":{"@remotion/cli":"4.0.250","remotion":"4.0.250","react":"18.3.1","react-dom":"18.3.1"},"devDependencies":{"typescript":"5.5.4","@types/react":"18.3.3"}}
+{"name":"alissa-video","private":true,"version":"0.1.0","scripts":{"render":"remotion render src/index.ts Short out/short.mp4"},"dependencies":{"@remotion/cli":"4.0.250","gsap":"^3.15.1","react":"18.3.1","react-dom":"18.3.1","remotion":"4.0.250"},"devDependencies":{"@types/react":"18.3.3","typescript":"5.5.4"}}
