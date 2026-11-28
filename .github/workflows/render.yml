@@ -1,0 +1,59 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "video id in the private repo (videos/queue/<id>.json)"
+        required: true
+      voice:
+        description: "en | ar | ar-eg"
+        required: false
+        default: ""
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch spec from the private repo
+        env:
+          RENDER_TOKEN: ${{ secrets.RENDER_TOKEN }}
+          VID: ${{ inputs.id }}
+        run: |
+          curl -sf -H "Authorization: token $RENDER_TOKEN" -H "Accept: application/vnd.github.raw" \
+            "https://api.github.com/repos/Alouakhalid/Alissa/contents/videos/queue/$VID.json" -o /tmp/spec.json
+          python3 -c "import json;json.load(open('/tmp/spec.json'));print('spec ok')"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-ui-core fonts-noto-color-emoji ffmpeg
+      - run: pip install -q websockets piper-tts
+      - run: cd video && npm ci --silent || npm install --silent
+      - name: voice reference for Egyptian Arabic
+        if: inputs.voice == 'ar-eg'
+        run: |
+          pip install -q "torch==2.9.1" "torchaudio==2.9.1" --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "coqui-tts[codec]" huggingface_hub six click soundfile "transformers>=4.57,<5"
+          B=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/high/en_US-lessac-high
+          mkdir -p /tmp/pv; curl -sL -o /tmp/pv/k.onnx $B.onnx; curl -sL -o /tmp/pv/k.onnx.json $B.onnx.json
+          echo "Hello everyone, I am Alissa, your personal assistant. Today we will talk about a few simple things that help you study, sleep, and stay focused every single day. Take a deep breath, and let us begin." | python3 -m piper -m /tmp/pv/k.onnx -f /tmp/egy_ref.wav
+      - name: render
+        env:
+          VID: ${{ inputs.id }}
+          VOICE: ${{ inputs.voice }}
+        run: |
+          python3 video/compose.py /tmp/spec.json /tmp/$VID.html
+          if [ -n "$VOICE" ]; then
+            python3 video/tts.py /tmp/spec.json /tmp/$VID.wav "$VOICE"
+            python3 video/render.py /tmp/$VID.html /tmp/$VID.mp4 30 /tmp/$VID.wav
+          else
+            python3 video/render.py /tmp/$VID.html /tmp/$VID.mp4 30
+          fi
+      - name: push MP4 back to the private repo
+        env:
+          RENDER_TOKEN: ${{ secrets.RENDER_TOKEN }}
+          VID: ${{ inputs.id }}
+        run: |
+          B64=$(base64 -w0 /tmp/$VID.mp4)
+          SHA=$(curl -sf -H "Authorization: token $RENDER_TOKEN" "https://api.github.com/repos/Alouakhalid/Alissa/contents/videos/out/$VID.mp4" | python3 -c "import json,sys;print(json.load(sys.stdin).get('sha',''))" || true)
+          PAYLOAD=$(python3 -c "import json,os;print(json.dumps({'message':'render video '+os.environ['VID'],'content':os.environ['B64'],**({'sha':os.environ['SHA']} if os.environ.get('SHA') else {})}))" )
+          curl -sf -X PUT -H "Authorization: token $RENDER_TOKEN" -H "Content-Type: application/json" \
+            "https://api.github.com/repos/Alouakhalid/Alissa/contents/videos/out/$VID.mp4" -d "$PAYLOAD" | python3 -c "import json,sys;print('pushed:',json.load(sys.stdin)['content']['path'])"
+          ls -la /tmp/$VID.mp4
