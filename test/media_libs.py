@@ -1,7 +1,7 @@
 """Import smoke test for the media library stack (wishlist items 54,56,57,58,61,63,64).
 Each lib imports on its own; report per-lib, fail only if a CORE lib is missing."""
 import importlib, sys
-CORE = ["faster_whisper", "scenedetect", "librosa", "yt_dlp", "silero_vad", "cv2", "moviepy"]
+CORE = ["faster_whisper", "scenedetect", "librosa", "yt_dlp", "silero_vad", "cv2", "moviepy", "speechbrain"]
 OPTIONAL = ["whisperx"]
 ok, fail = [], []
 for m in CORE:

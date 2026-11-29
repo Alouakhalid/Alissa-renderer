@@ -5,3 +5,4 @@ yt-dlp>=2024.1
 silero-vad>=5.1
 opencv-python-headless>=4.8
 moviepy>=2.0
+speechbrain>=1.0
