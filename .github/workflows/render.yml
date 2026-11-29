@@ -73,6 +73,6 @@ jobs:
           HUB_KEY: ${{ secrets.HUB_KEY }}
           VID: ${{ inputs.id }}
         run: |
-          curl -s -X POST "https://dashboard-three-theta-95.vercel.app/api/video-ready" \
+          curl -s -o /dev/null -X POST "https://dashboard-three-theta-95.vercel.app/api/video-ready" \
             -H "Authorization: Bearer $HUB_KEY" -H "Content-Type: application/json" \
             -d "{\"id\": \"$VID\"}" || true
