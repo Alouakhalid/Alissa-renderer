@@ -1,5 +1,5 @@
 faster-whisper>=1.0
-pyscenedetect[opencv-headless]>=0.6
+scenedetect[opencv-headless]>=0.6
 librosa>=0.10
 yt-dlp>=2024.1
 silero-vad>=5.1
