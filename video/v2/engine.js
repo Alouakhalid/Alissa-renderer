@@ -77,10 +77,12 @@ function fit(node, minPx = 16) {
   let fs = parseFloat(getComputedStyle(node).fontSize); let guard = 60;
   while (guard-- > 0 && fs > minPx && !inside(node)) { fs -= 2; node.style.fontSize = fs + 'px'; }
 }
+const ICONS = { doc: 'M6 2h9l5 5v15H6z M14 2v6h6 M9 13h8 M9 17h8', search: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14z M21 21l-5-5', scissors: 'M6 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M6 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M8 8l12 12 M8 16L20 4', brain: 'M9 4a3 3 0 0 0-3 3a3 3 0 0 0-2 5a3 3 0 0 0 2 5a3 3 0 0 0 6 2V4a3 3 0 0 0-3 0z M15 4a3 3 0 0 1 3 3a3 3 0 0 1 2 5a3 3 0 0 1-2 5a3 3 0 0 1-6 2', book: 'M4 4h6a3 3 0 0 1 2 1a3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 1a3 3 0 0 0-2-1H4z M12 5v15', bulb: 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z', gear: 'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2', lock: 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4', cloud: 'M7 18a4 4 0 0 1 0-8a6 6 0 0 1 11 2a3 3 0 0 1-1 6z', db: 'M4 6c0-2 16-2 16 0v12c0 2-16 2-16 0z M4 12c0 2 16 2 16 0 M4 6c0 2 16 2 16 0', check: 'M4 12l5 5L20 6', x: 'M5 5l14 14 M19 5L5 19', star: 'M12 3l3 6 6 1-4.5 4.5L18 21l-6-3-6 3 1.5-6.5L3 10l6-1z', clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 7v5l3 2', user: 'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8z M4 21c0-5 16-5 16 0', chat: 'M4 4h16v12H9l-5 4z', code: 'M8 7l-5 5l5 5 M16 7l5 5l-5 5 M14 4l-4 16', chart: 'M4 20V4 M4 20h16 M8 16v-5 M12 16V8 M16 16v-8', link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1 M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1', layers: 'M12 3l9 5-9 5-9-5z M3 13l9 5 9-5', bolt: 'M13 2L4 14h7l-1 8 9-12h-7z', heart: 'M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2a4.5 4.5 0 0 1 8 2c0 6-8 11-8 11z', globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18', mail: 'M3 5h18v14H3z M3 6l9 7 9-7', shield: 'M12 3l8 3v6c0 5-4 8-8 9c-4-1-8-4-8-9V6z', flag: 'M5 21V4 M5 4h12l-2 4 2 4H5' };
+const iconSvg = (name) => ICONS[name] ? `<svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[name]}"/></svg>` : esc(name);
 const reg = { ids: {}, anims: [], fits: [], boxes: [] };
 function mk(n, par, sc) {
   const k = n.k || 'box'; let e;
-  const common = (x) => { if (n.id) reg.ids[n.id] = x; x.dataset.at = n.at != null ? n.at : ''; x.dataset.in = n.in || 'pop'; if (n.out != null) x.dataset.out = n.out; if (n.w) x.style.width = n.w + 'px'; if (n.h) x.style.height = n.h + 'px'; if (n.grow) x.style.flex = n.grow; if (n.style) x.style.cssText += n.style; reg.anims.push({ e: x, n, sc }); return x; };
+  const common = (x) => { if (n.id) reg.ids[sc.i + ':' + n.id] = x; x.dataset.at = n.at != null ? n.at : ''; x.dataset.in = n.in || 'pop'; if (n.out != null) x.dataset.out = n.out; if (n.w) x.style.width = n.w + 'px'; if (n.h) x.style.height = n.h + 'px'; if (n.grow) x.style.flex = n.grow; if (n.style) x.style.cssText += n.style; reg.anims.push({ e: x, n, sc }); return x; };
   if (k === 'row' || k === 'col' || k === 'grid') {
     e = el('div', 'g ' + k, '', par);
     if (n.gap != null) e.style.gap = n.gap + 'px';
@@ -92,7 +94,7 @@ function mk(n, par, sc) {
   }
   if (k === 'box') {
     e = el('div', 'box t-' + (n.tone || 'paper') + (n.size ? ' s-' + n.size : ''), '', par);
-    if (n.icon) el('div', 'icon', esc(n.icon), e);
+    if (n.icon) el('div', 'icon', iconSvg(n.icon), e);
     const tx = el('div', 'btxt', esc(n.text || ''), e); tx.dir = 'auto'; reg.fits.push(tx);
     if (n.sub) { const s2 = el('div', 'bsub', esc(n.sub), e); s2.dir = 'auto'; reg.fits.push(s2); }
     if (n.tag) { const t = el('div', 'btag', esc(n.tag), e); t.dir = 'auto'; }
@@ -113,7 +115,7 @@ function mk(n, par, sc) {
     return common(e);
   }
   if (k === 'text') { e = el('div', 'txt ' + (n.cls || ''), esc(n.text || ''), par); e.dir = 'auto'; if (n.size) e.style.fontSize = n.size + 'px'; if (n.color) e.style.color = n.color; reg.fits.push(e); return common(e); }
-  if (k === 'emoji') { e = el('div', 'emo', esc(n.e || n.text), par); e.style.fontSize = (n.size || 120) + 'px'; return common(e); }
+  if (k === 'emoji') { e = el('div', 'emo', ICONS[n.e || n.text] ? iconSvg(n.e || n.text) : esc(n.e || n.text), par); e.style.fontSize = (n.size || 120) + 'px'; e.style.color = 'var(--accent)'; return common(e); }
   if (k === 'stat') { e = el('div', 'stat', `<div class="big">${esc(n.big)}</div><div class="lab">${esc(n.label || '')}</div>`, par); $('.lab', e).dir = 'auto'; return common(e); }
   if (k === 'art') { e = el('div', 'art', ART[n.name] ? ART[n.name](n) : '', par); if (n.size) { e.style.width = n.size + 'px'; e.style.height = (n.sizeH || n.size) + 'px'; } return common(e); }
   if (k === 'tree') { // hierarchy, children evenly spread; arrows are generated
@@ -172,11 +174,11 @@ function layoutAll() {
     // auto-scale the whole diagram group to the art region (DiagramAutoScale)
     sc.inner.style.transform = ''; const box = sc.inner.getBoundingClientRect(); const body = $('.artbody', sc.inner).getBoundingClientRect();
     const A = artBox.getBoundingClientRect();
-    const kx = (A.width - 10) / body.width, ky = (A.height - 10) / body.height; sc.k = Math.min(TH.maxScale || 1.5, kx, ky);
+    const kx = (A.width - 10) / body.width, ky = (A.height - 10) / body.height; sc.k = Math.min(TH.maxScale || 2.1, kx, ky);
     sc.inner.style.transformOrigin = '50% 50%'; sc.inner.style.transform = `scale(${sc.k})`;
     // arrows from the layout rects (unscaled coordinates)
     const ib = sc.inner.getBoundingClientRect(); const bodyEl = $('.artbody', sc.inner);
-    const rectOf = (id) => { const e = reg.ids[id]; if (!e) { problems.push('arrow endpoint missing: ' + id); return null; } const r = e.getBoundingClientRect(); const bb = bodyEl.getBoundingClientRect(); return { x: (r.left - bb.left) / sc.k, y: (r.top - bb.top) / sc.k, w: r.width / sc.k, h: r.height / sc.k }; };
+    const rectOf = (id) => { const e = reg.ids[sc.i + ':' + id]; if (!e) { problems.push('arrow endpoint missing: ' + id); return null; } const r = e.getBoundingClientRect(); const bb = bodyEl.getBoundingClientRect(); return { x: (r.left - bb.left) / sc.k, y: (r.top - bb.top) / sc.k, w: r.width / sc.k, h: r.height / sc.k }; };
     const bodyW = bodyEl.offsetWidth, bodyH = bodyEl.offsetHeight;
     sc.svg.setAttribute('viewBox', `0 0 ${bodyW} ${bodyH}`); sc.svg.style.width = bodyW + 'px'; sc.svg.style.height = bodyH + 'px';
     sc.svgPaths = [];
@@ -278,8 +280,10 @@ scenes.forEach((sc) => {
   tl.set(e, { opacity: 0 }, 0);
   tl.fromTo(e, { opacity: 0, y: 24, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .22, ease: 'back.out(1.8)' }, t0);
   tl.to(e, { opacity: 0, duration: .15 }, Math.max(t0 + .2, t1 - .08));
-  const sp = e.firstChild; const r = sp.getBoundingClientRect();
-  if (sp.scrollWidth > 980) problems.push('caption too wide: ' + c.t.slice(0, 30));
+  const sp = e.firstChild; let fs = 56; e.style.opacity = 1;
+  while (fs > 30 && (sp.getBoundingClientRect().height > 150 || sp.getBoundingClientRect().width > 990)) { fs -= 2; e.style.fontSize = fs + 'px'; }
+  e.style.opacity = 0;
+  if (sp.getBoundingClientRect().height > 154 || sp.getBoundingClientRect().width > 992) problems.push('caption too big: ' + c.t.slice(0, 30));
 });
 
 window.TOTAL = TOTAL;

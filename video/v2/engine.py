@@ -43,7 +43,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-f
 .btag{position:absolute;top:-20px;left:22px;background:var(--accent);color:var(--ink);font:700 20px 'DejaVu Sans Mono',monospace;padding:2px 12px;border-radius:10px;letter-spacing:2px}
 .t-paper{background:var(--paper);color:var(--ink)}.t-glass{background:rgba(255,255,255,.08);color:var(--text);backdrop-filter:blur(4px)}
 .t-accent{background:var(--accent);color:var(--ink);border-color:var(--paper)}.t-hot{background:var(--hot);color:var(--ink);border-color:var(--paper)}.t-ghost{background:transparent;color:var(--text);border-style:dashed}
-.icon{font-size:1.2em;font-family:'Noto Color Emoji',sans-serif}
+.icon{font-size:1.25em;display:flex;align-items:center}.icon svg{display:block}
 .doc{background:var(--paper);color:var(--ink);border-radius:20px;padding:22px 26px;min-width:420px;max-width:880px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 .dtitle{font:700 20px 'DejaVu Sans Mono',monospace;letter-spacing:2px;color:var(--accent);opacity:.95}
 .dline{font-weight:700;font-size:34px;line-height:1.3;border-radius:8px;padding:2px 8px;overflow:hidden}.dline.hl{background:var(--accent);}
@@ -58,9 +58,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-f
 #characters{position:absolute;left:0;right:0;top:1130px;height:420px}
 #narrator{position:absolute;left:30px;top:0;width:290px;height:450px}#buddy{position:absolute;right:40px;top:50px;width:260px;height:380px}
 #cap{position:absolute;left:30px;right:30px;top:1590px;height:170px}
-.capline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:56px;line-height:1.25}
+.capline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:56px;line-height:1.5}
 .capline span{background:rgba(10,8,6,.72);border:3px solid var(--line2);padding:8px 36px;border-radius:44px;display:inline-block;max-width:1000px}
-.capline .kw{background:var(--accent);color:var(--ink);padding:0 14px;margin:0 4px;border-radius:12px}
+.capline .kw{background:var(--accent);color:var(--ink);padding:0 14px;margin:0 4px;border-radius:12px;line-height:1.2;display:inline-block}
 """
 
 SAMI = """<svg id="narrator" viewBox="0 0 400 640" style="overflow:visible"><ellipse cx="200" cy="626" rx="95" ry="12" fill="rgba(0,0,0,.35)"/>
