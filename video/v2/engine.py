@@ -1,0 +1,121 @@
+"""Scene-graph spec (JSON) -> one self-contained HTML (paused GSAP timeline, window.seek/TOTAL/QA).
+Usage: engine.py spec.json out.html"""
+import base64, json, pathlib, sys
+
+HERE = pathlib.Path(__file__).parent
+
+THEMES = {
+    "night_lab": {"vars": {"bg": "#14100d", "bg2": "#241a14", "line": "rgba(208,138,85,.07)", "line2": "#7a5a43", "paper": "#f3e6d3", "ink": "#2a1d14", "accent": "#d08a55", "accent2": "#3fc6e8", "hot": "#e8704a", "text": "#f6ead9"}, "motif": "grid"},
+    "ocean": {"vars": {"bg": "#06141f", "bg2": "#0c2a3d", "line": "rgba(80,200,255,.08)", "line2": "#2f6f8f", "paper": "#e6f6ff", "ink": "#082033", "accent": "#2cc4ff", "accent2": "#7cf0c2", "hot": "#ff7a8a", "text": "#eaf8ff"}, "motif": "waves"},
+    "sunrise": {"vars": {"bg": "#1b0f1f", "bg2": "#3a1b35", "line": "rgba(255,160,120,.08)", "line2": "#8a4a63", "paper": "#fff1e6", "ink": "#3a1b2e", "accent": "#ffb24a", "accent2": "#ff6f91", "hot": "#7be0ff", "text": "#fff3ea"}, "motif": "dots"},
+    "forest": {"vars": {"bg": "#0b1a12", "bg2": "#15301f", "line": "rgba(140,230,150,.07)", "line2": "#4f7f5a", "paper": "#eef8e6", "ink": "#10281a", "accent": "#7ddf6b", "accent2": "#ffd55e", "hot": "#ff8a5c", "text": "#f0fbe9"}, "motif": "diag"},
+    "paperlight": {"vars": {"bg": "#f4efe6", "bg2": "#e7dfd0", "line": "rgba(60,50,40,.07)", "line2": "#9b8f7d", "paper": "#ffffff", "ink": "#2b2620", "accent": "#e2572f", "accent2": "#1f7a8c", "hot": "#f2a900", "text": "#2b2620"}, "motif": "dots"},
+}
+
+CSS = """
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:'IBM Plex Sans Arabic','Noto Sans Arabic','Cairo','Noto Sans',Arial,sans-serif;color:var(--text)}
+#stage{position:absolute;inset:0;overflow:hidden;background:radial-gradient(1300px 1000px at 50% 18%,var(--bg2),var(--bg))}
+#bg{position:absolute;inset:0}.float{position:absolute;background:var(--accent);opacity:.07}
+#brand{position:absolute;left:60px;top:84px;font:600 24px 'DejaVu Sans Mono',monospace;letter-spacing:3px;color:var(--accent);opacity:.9;direction:ltr}
+#logo{position:absolute;right:56px;top:62px;width:70px;height:70px;object-fit:contain;border-radius:14px}
+#tracker{position:absolute;left:60px;right:60px;top:50px;height:8px;display:flex;gap:8px}
+#tracker i{flex:1;border-radius:6px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+#tracker i b{position:absolute;inset:0;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+#title{position:absolute;left:60px;right:60px;top:160px;height:130px}
+.stitle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:64px;line-height:1.2}
+.kw{background:var(--accent);color:var(--ink);padding:0 16px;border-radius:14px;margin:0 6px}
+#art{position:absolute;left:50px;top:310px;width:980px;height:800px}
+.scene{position:absolute;inset:0;display:flex;justify-content:center;align-items:center}
+.artinner{position:relative;display:flex;justify-content:center;align-items:center}
+.artbody{position:relative;display:flex;flex-direction:column;align-items:center;gap:36px;padding:6px}
+.artbody.row{flex-direction:row}
+.arrows{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.arr{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round}.arr.hot{stroke:var(--hot)}
+.arrhead{fill:var(--accent)}.arrhead.hot{fill:var(--hot)}
+.arrlab{fill:var(--text);font:700 26px 'Noto Sans Arabic',sans-serif}
+.g{display:flex;align-items:center;justify-content:center;gap:28px;position:relative}.g.col{flex-direction:column}.g.row{flex-direction:row;flex-wrap:nowrap}.g.grid{display:grid}
+.glabel{font:700 22px 'DejaVu Sans Mono',monospace;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+.box{position:relative;border-radius:26px;padding:20px 30px;min-width:200px;max-width:900px;display:flex;align-items:center;justify-content:center;gap:16px;text-align:center;font-weight:800;font-size:44px;line-height:1.25;border:4px solid var(--accent);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.box .btxt,.box .bsub{max-width:100%}
+.box.s-sm{font-size:30px;padding:12px 20px;min-width:120px;border-radius:18px}.box.s-lg{font-size:56px;padding:28px 44px}
+.bsub{font-size:.55em;font-weight:600;opacity:.85;display:block}
+.btag{position:absolute;top:-20px;left:22px;background:var(--accent);color:var(--ink);font:700 20px 'DejaVu Sans Mono',monospace;padding:2px 12px;border-radius:10px;letter-spacing:2px}
+.t-paper{background:var(--paper);color:var(--ink)}.t-glass{background:rgba(255,255,255,.08);color:var(--text);backdrop-filter:blur(4px)}
+.t-accent{background:var(--accent);color:var(--ink);border-color:var(--paper)}.t-hot{background:var(--hot);color:var(--ink);border-color:var(--paper)}.t-ghost{background:transparent;color:var(--text);border-style:dashed}
+.icon{font-size:1.2em;font-family:'Noto Color Emoji',sans-serif}
+.doc{background:var(--paper);color:var(--ink);border-radius:20px;padding:22px 26px;min-width:420px;max-width:880px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.dtitle{font:700 20px 'DejaVu Sans Mono',monospace;letter-spacing:2px;color:var(--accent);opacity:.95}
+.dline{font-weight:700;font-size:34px;line-height:1.3;border-radius:8px;padding:2px 8px;overflow:hidden}.dline.hl{background:var(--accent);}
+.skel{height:16px;border-radius:8px;background:rgba(0,0,0,.18)}
+.tokens{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:900px}
+.chip{background:var(--paper);color:var(--ink);font:800 36px 'DejaVu Sans Mono',monospace;padding:6px 16px;border-radius:12px;border:3px solid transparent}.chip.on{background:var(--accent);border-color:var(--paper)}.chip.on2{background:var(--accent2);border-color:var(--paper)}
+.txt{font-weight:800;font-size:44px;text-align:center;max-width:900px;line-height:1.3}.txt.dim{opacity:.75;font-weight:600}
+.emo{font-family:'Noto Color Emoji',sans-serif;line-height:1}
+.stat{text-align:center}.stat .big{font-weight:900;font-size:150px;line-height:1;color:var(--accent)}.stat .lab{font-weight:700;font-size:40px}
+.art{width:520px;height:420px}
+.tree{display:flex;flex-direction:column;gap:56px;align-items:center}.trow{gap:18px}.lvl{position:absolute;left:-10px;transform:translateX(-100%)}
+#characters{position:absolute;left:0;right:0;top:1130px;height:420px}
+#narrator{position:absolute;left:30px;top:0;width:290px;height:450px}#buddy{position:absolute;right:40px;top:50px;width:260px;height:380px}
+#cap{position:absolute;left:30px;right:30px;top:1590px;height:170px}
+.capline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:56px;line-height:1.25}
+.capline span{background:rgba(10,8,6,.72);border:3px solid var(--line2);padding:8px 36px;border-radius:44px;display:inline-block;max-width:1000px}
+.capline .kw{background:var(--accent);color:var(--ink);padding:0 14px;margin:0 4px;border-radius:12px}
+"""
+
+SAMI = """<svg id="narrator" viewBox="0 0 400 640" style="overflow:visible"><ellipse cx="200" cy="626" rx="95" ry="12" fill="rgba(0,0,0,.35)"/>
+<g id="sq"><g id="inner">
+<g id="legL"><line x1="180" y1="430" x2="170" y2="590" stroke="var(--paper)" stroke-width="16" stroke-linecap="round"/></g>
+<g id="legR"><line x1="220" y1="430" x2="232" y2="590" stroke="var(--paper)" stroke-width="16" stroke-linecap="round"/></g>
+<ellipse cx="160" cy="598" rx="26" ry="11" fill="var(--accent)"/><ellipse cx="244" cy="598" rx="26" ry="11" fill="var(--accent)"/>
+<g id="armL"><line x1="200" y1="232" x2="200" y2="312" stroke="var(--paper)" stroke-width="15" stroke-linecap="round"/><g id="foreL"><line x1="200" y1="312" x2="200" y2="382" stroke="var(--paper)" stroke-width="15" stroke-linecap="round"/><circle cx="200" cy="386" r="13" fill="var(--accent)"/></g></g>
+<path d="M146 226 L254 226 L270 450 L130 450 Z" fill="var(--paper)" stroke="var(--accent)" stroke-width="4"/>
+<path d="M200 226 L200 450" stroke="var(--accent)" stroke-width="3"/><rect x="214" y="300" width="34" height="40" rx="5" fill="none" stroke="var(--accent)" stroke-width="3"/>
+<g id="armR"><line x1="200" y1="232" x2="200" y2="312" stroke="var(--paper)" stroke-width="15" stroke-linecap="round"/><g id="foreR"><line x1="200" y1="312" x2="200" y2="382" stroke="var(--paper)" stroke-width="15" stroke-linecap="round"/><circle cx="200" cy="386" r="13" fill="var(--accent)"/></g></g>
+<g id="headG"><circle cx="200" cy="140" r="56" fill="#2a1d14" stroke="var(--paper)" stroke-width="12"/>
+<path d="M142 124 C150 70 250 70 258 124 Z" fill="var(--accent)"/><rect x="196" y="100" width="76" height="16" rx="6" fill="var(--accent)" transform="rotate(-6 200 108)"/>
+<g><ellipse class="eye" cx="180" cy="148" rx="7" ry="9" fill="var(--paper)"/><ellipse class="eye" cx="222" cy="148" rx="7" ry="9" fill="var(--paper)"/></g><path d="M186 172 Q200 184 214 172" fill="none" stroke="var(--paper)" stroke-width="6" stroke-linecap="round"/></g>
+</g></g></svg>"""
+
+NURO = """<svg id="buddy" viewBox="0 0 360 420" style="overflow:visible"><g id="bFloat"><ellipse class="glow" cx="180" cy="400" rx="80" ry="12" fill="var(--accent2)" opacity=".25"/>
+<g id="bBody">
+<g id="bArmL"><line x1="110" y1="215" x2="62" y2="268" stroke="var(--paper)" stroke-width="16" stroke-linecap="round"/><circle cx="58" cy="274" r="12" fill="var(--accent2)"/></g>
+<g id="bArmR"><line x1="250" y1="215" x2="298" y2="268" stroke="var(--paper)" stroke-width="16" stroke-linecap="round"/><circle cx="302" cy="274" r="12" fill="var(--accent2)"/></g>
+<ellipse cx="180" cy="285" rx="78" ry="86" fill="var(--paper)" stroke="var(--accent)" stroke-width="5"/>
+<circle class="glow" cx="180" cy="290" r="22" fill="var(--accent2)" opacity=".85"/>
+<line x1="180" y1="60" x2="180" y2="30" stroke="var(--paper)" stroke-width="8"/><circle class="glow" cx="180" cy="24" r="12" fill="var(--accent2)"/>
+<rect x="92" y="60" width="176" height="130" rx="52" fill="var(--paper)" stroke="var(--accent)" stroke-width="5"/>
+<rect x="110" y="86" width="140" height="78" rx="34" fill="#0b1a24"/>
+<ellipse class="eye" cx="152" cy="125" rx="15" ry="18" fill="var(--accent2)"/><ellipse class="eye" cx="208" cy="125" rx="15" ry="18" fill="var(--accent2)"/>
+</g></g></svg>"""
+
+
+def shell(spec_json: str) -> str:
+    gsap = (HERE.parent / "node_modules/gsap/dist/gsap.min.js").read_text()
+    js = (HERE / "engine.js").read_text().replace("__SPEC__", spec_json)
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>
+<div id="stage"><div id="bg"></div><div id="tracker"></div><div id="brand"></div><img id="logo"/>
+<div id="title"></div><div id="art"></div><div id="characters">{SAMI}{NURO}</div><div id="cap"></div></div>
+<script>{gsap}</script><script>{js}</script></body></html>"""
+
+
+def build(spec: dict) -> str:
+    th = spec.get("theme")
+    if isinstance(th, str):
+        th = THEMES.get(th, THEMES["night_lab"])
+    elif isinstance(th, dict) and "preset" in th:
+        base = dict(THEMES.get(th["preset"], THEMES["night_lab"]))
+        base["vars"] = {**base["vars"], **th.get("vars", {})}
+        if "motif" in th:
+            base["motif"] = th["motif"]
+        th = base
+    spec["theme"] = th or THEMES["night_lab"]
+    logo = spec.get("brand", {}).get("logo_file")
+    if logo and pathlib.Path(logo).exists():
+        spec["brand"]["logo"] = "data:image/png;base64," + base64.b64encode(pathlib.Path(logo).read_bytes()).decode()
+    return shell(json.dumps(spec, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    spec = json.load(open(sys.argv[1]))
+    pathlib.Path(sys.argv[2]).write_text(build(spec))
