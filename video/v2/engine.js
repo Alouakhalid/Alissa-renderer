@@ -124,6 +124,30 @@ function mk(n, par, sc) {
     (function link(x) { (x.children || []).forEach((c) => { sc.arrows.push({ from: x._id, to: c.id || c._id, at: c.at, noHead: true }); link(c); }); })(n.root);
     return common(e);
   }
+
+  if (k === 'bars') { // bar chart: items [{l,v}], hl = highlighted indexes
+    e = el('div', 'bars', '', par); const mx = Math.max(1, ...(n.items || []).map((x) => x.v));
+    (n.items || []).forEach((x, i) => { const c = el('div', 'bcol' + ((n.hl || []).includes(i) ? ' hl' : ''), '', e); const b = el('i', '', '', c); b.style.height = Math.max(8, 220 * x.v / mx) + 'px'; if (x.l) { const s2 = el('span', '', esc(x.l), c); s2.dir = 'auto'; } });
+    return common(e);
+  }
+  if (k === 'scatter') { // semantic map: dots in clusters, one query star, nearest dots lit
+    let seed = (n.seed || 7) * 9301 + 49297; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const W = 600, H = 380, cs = [[150, 120], [430, 110], [300, 280]]; const pts = [];
+    for (let i = 0; i < (n.n || 28); i++) { const c = cs[i % 3]; pts.push([c[0] + (rnd() - .5) * 190, c[1] + (rnd() - .5) * 130]); }
+    const q = cs[(n.focus || 0) % 3]; const near = pts.map((p, i) => [Math.hypot(p[0] - q[0], p[1] - q[1]), i]).sort((a, b) => a[0] - b[0]).slice(0, 4).map((x) => x[1]);
+    e = el('div', 'scatter', `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${pts.map((p, i) => `<circle class="sd${near.includes(i) ? ' nr' : ''}" cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="${near.includes(i) ? 11 : 7}"/>`).join('')}<path class="sq" d="M${q[0]} ${q[1] - 24} l7 17 l18 2 l-14 12 l5 18 l-16 -10 l-16 10 l5 -18 l-14 -12 l18 -2z"/></svg>` + (n.label ? `<div class="slab">${esc(n.label)}</div>` : ''), par);
+    return common(e);
+  }
+  if (k === 'cards') { // stack of small document cards (chunks)
+    e = el('div', 'cards', '', par);
+    (n.items || []).forEach((t, i) => { const c = el('div', 'card' + ((n.hl || []).includes(i) ? ' hl' : ''), '', e); const h = el('div', 'ctag', esc(t), c); h.dir = 'auto'; for (let j = 0; j < 3; j++) { const l = el('div', 'skel', '', c); l.style.width = (90 - j * 18) + '%'; } });
+    return common(e);
+  }
+  if (k === 'compare') { // two columns: left (bad/before) vs right (good/after)
+    e = el('div', 'cmp', '', par);
+    ['left', 'right'].forEach((side, si) => { const d = n[side] || {}; const c = el('div', 'cmpc ' + (si ? 'good' : 'bad'), '', e); const h = el('div', 'cmph', esc(d.title || ''), c); h.dir = 'auto'; (d.items || []).forEach((t) => { const r = el('div', 'cmpi', `<b>${si ? '\u2713' : '\u2717'}</b><span>${esc(t)}</span>`, c); $('span', r).dir = 'auto'; reg.fits.push($('span', r)); }); });
+    return common(e);
+  }
   e = el('div', 'txt', esc(n.text || ''), par); return common(e);
 }
 
@@ -159,6 +183,7 @@ SPEC.scenes.forEach((s, i) => {
   (s.arrows || []).forEach((a) => sc.arrows.push(a));
   const t = el('div', 'stitle', '', titleBox); t.style.opacity = 0; t.dir = 'auto';
   t.innerHTML = String(s.title || '').split(/(\*[^*]+\*)/).map((p) => (p.startsWith('*') ? `<span class="kw">${esc(p.slice(1, -1))}</span>` : esc(p))).join('');
+  if (s.steps && s.steps.labels) { const sp = el('div', 'steps', s.steps.labels.map((l, j) => `<span class="${j === s.steps.active ? 'on' : ''}">${String(j + 1).padStart(2, '0')} ${esc(l)}</span>`).join(''), t); }
   sc.titleEl = t; scenes.push(sc);
 });
 
@@ -261,6 +286,9 @@ scenes.forEach((sc) => {
   w.querySelectorAll('.beam').forEach((c) => tl.fromTo(c, { rotation: -10, svgOrigin: '210 70' }, { rotation: 10, svgOrigin: '210 70', duration: 1.4, yoyo: true, repeat: Math.ceil(D / 1.4), ease: 'sine.inOut' }, S + .5));
   w.querySelectorAll('.rk').forEach((c) => tl.fromTo(c, { y: 90 }, { y: -60, duration: D, ease: 'power1.in' }, S));
   w.querySelectorAll('.ck').forEach((c) => { const L = c.getTotalLength(); tl.fromTo(c, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: .6 }, S + 1); });
+  w.querySelectorAll('.bcol i').forEach((c, bi) => { const n0 = c.closest('.bars'); const t0 = n0.dataset.at !== '' ? +n0.dataset.at : S + .8; tl.fromTo(c, { scaleY: 0 }, { scaleY: 1, duration: .55, ease: 'back.out(1.4)' }, t0 + .1 + bi * .12); });
+  w.querySelectorAll('.scatter .sd').forEach((c, ci) => { const n0 = c.closest('.scatter'); const t0 = n0.dataset.at !== '' ? +n0.dataset.at : S + .8; tl.fromTo(c, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: .3, ease: 'back.out(2)' }, t0 + ci * .03); });
+  w.querySelectorAll('.scatter .nr').forEach((c, ci) => tl.to(c, { scale: 1.5, transformOrigin: '50% 50%', duration: .35, yoyo: true, repeat: 3, ease: 'sine.inOut' }, S + D * .55 + ci * .1));
   w.querySelectorAll('.bar').forEach((c, bi) => tl.fromTo(c, { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: .5, ease: 'back.out(1.5)' }, S + .6 + bi * .12));
   w.querySelectorAll('.bk').forEach((c, bi) => tl.fromTo(c, { opacity: 0, y: -20 }, { opacity: .85, y: 0, duration: .3 }, S + .1 + bi * .02));
   w.querySelectorAll('.drip circle').forEach((c, ci) => tl.fromTo(c, { y: 0, opacity: 1 }, { y: 200, opacity: 0, duration: 1.2, repeat: Math.ceil(D / 1.2), delay: ci * .3, ease: 'power1.in' }, S + .4));
@@ -276,7 +304,8 @@ scenes.forEach((sc) => {
 (SPEC.captions || []).forEach((c, i) => {
   const e = el('div', 'capline', '', captionBox); e.dir = 'auto';
   e.innerHTML = '<span>' + String(c.t).split(/(\*[^*]+\*)/).map((p) => (p.startsWith('*') ? `<b class="kw">${esc(p.slice(1, -1))}</b>` : esc(p))).join('') + '</span>';
-  const t0 = c.start, t1 = c.end;
+  const nx = (SPEC.captions || [])[i + 1]; const t0 = c.start, t1 = nx ? Math.min(c.end, nx.start) : c.end;
+  if (CH.narrator === 'sami') tl.fromTo('#sq', { y: 0 }, { y: -7, duration: .14, yoyo: true, repeat: 1, ease: 'sine.out' }, t0 + .05);
   tl.set(e, { opacity: 0 }, 0);
   tl.fromTo(e, { opacity: 0, y: 24, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .22, ease: 'back.out(1.8)' }, t0);
   tl.to(e, { opacity: 0, duration: .15 }, Math.max(t0 + .2, t1 - .08));
