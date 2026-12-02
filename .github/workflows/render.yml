@@ -62,6 +62,15 @@ jobs:
             python3 video/render.py /tmp/$VID.html /tmp/$VID.mp4 30
           fi
           fi
+      - name: shrink big MP4s (contents API limit)
+        env:
+          VID: ${{ inputs.id }}
+        run: |
+          S=$(stat -c%s /tmp/$VID.mp4); echo "size $S"
+          if [ "$S" -gt 15000000 ]; then
+            ffmpeg -loglevel error -y -i /tmp/$VID.mp4 -c:v libx264 -preset medium -crf 27 -maxrate 3500k -bufsize 7000k -pix_fmt yuv420p -c:a copy -movflags +faststart /tmp/$VID.small.mp4 && mv /tmp/$VID.small.mp4 /tmp/$VID.mp4
+            echo "shrunk to $(stat -c%s /tmp/$VID.mp4)"
+          fi
       - name: push MP4 back to the private repo
         env:
           RENDER_TOKEN: ${{ secrets.RENDER_TOKEN }}
