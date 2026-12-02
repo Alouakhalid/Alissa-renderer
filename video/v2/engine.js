@@ -49,15 +49,15 @@ if (CH.narrator === 'sami') {
 const NPOSE = { idle: { a: 14, f: 10, b: -14, g: -10, h: 0 }, point: { a: -78, f: -6, b: -6, g: -4, h: -4 }, wave: { a: -150, f: -20, b: -8, g: -6, h: 4 }, think: { a: -40, f: -150, b: -8, g: -6, h: 8 }, shrug: { a: -38, f: -70, b: 38, g: 70, h: 0 }, cheer: { a: -150, f: -10, b: 150, g: 10, h: 0 }, hold: { a: -50, f: -60, b: 50, g: 60, h: 0 } };
 function narPose(name, at) {
   const p = NPOSE[name] || NPOSE.idle;
-  tl.to('#armR', { rotation: p.a, duration: .3, ease: 'back.out(2.2)' }, at); tl.to('#armL', { rotation: p.b, duration: .3, ease: 'back.out(2.2)' }, at);
-  tl.to('#foreR', { rotation: p.f, duration: .3, ease: 'back.out(2.2)' }, at); tl.to('#foreL', { rotation: p.g, duration: .3, ease: 'back.out(2.2)' }, at);
-  tl.to('#headG', { rotation: p.h, duration: .3, ease: 'back.out(2)' }, at);
+  tl.to('#armR', { rotation: p.a, duration: .5, ease: 'power3.out' }, at); tl.to('#armL', { rotation: p.b, duration: .5, ease: 'power3.out' }, at);
+  tl.to('#foreR', { rotation: p.f, duration: .5, ease: 'power3.out' }, at); tl.to('#foreL', { rotation: p.g, duration: .5, ease: 'power3.out' }, at);
+  tl.to('#headG', { rotation: p.h, duration: .5, ease: 'power3.out' }, at);
 }
 const BPOSE = { idle: { r: 0, ar: 10, al: -10 }, point: { r: -4, ar: -70, al: -10 }, wave: { r: 3, ar: -140, al: -10 }, think: { r: 6, ar: -30, al: -10 }, cheer: { r: 0, ar: -150, al: 150 } };
 function budPose(name, at) {
   const p = BPOSE[name] || BPOSE.idle;
-  tl.to('#bArmR', { rotation: p.ar, duration: .3, ease: 'back.out(2)' }, at); tl.to('#bArmL', { rotation: p.al, duration: .3, ease: 'back.out(2)' }, at);
-  tl.to('#bBody', { rotation: p.r, duration: .3, ease: 'back.out(2)' }, at);
+  tl.to('#bArmR', { rotation: p.ar, duration: .5, ease: 'power3.out' }, at); tl.to('#bArmL', { rotation: p.al, duration: .5, ease: 'power3.out' }, at);
+  tl.to('#bBody', { rotation: p.r, duration: .5, ease: 'power3.out' }, at);
 }
 if (CH.buddy === 'nuro' || CH.buddy === 'blob') { gsap.set('#bArmR', { svgOrigin: '250 215' }); gsap.set('#bArmL', { svgOrigin: '110 215' }); gsap.set('#bBody', { svgOrigin: '180 330' }); }
 // idle motion + blinking
@@ -239,13 +239,13 @@ layoutAll();
 
 // ---------- animation ----------
 const ENTER = {
-  pop: (e, t) => tl.fromTo(e, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2)' }, t),
-  rise: (e, t) => tl.fromTo(e, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power3.out' }, t),
-  left: (e, t) => tl.fromTo(e, { x: -160, opacity: 0 }, { x: 0, opacity: 1, duration: .5, ease: 'back.out(1.6)' }, t),
-  right: (e, t) => tl.fromTo(e, { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: .5, ease: 'back.out(1.6)' }, t),
-  drop: (e, t) => tl.fromTo(e, { y: -120, opacity: 0, rotation: -6 }, { y: 0, opacity: 1, rotation: 0, duration: .55, ease: 'bounce.out' }, t),
-  fade: (e, t) => tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .5 }, t),
-  zoom: (e, t) => tl.fromTo(e, { scale: 1.7, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'power3.out' }, t),
+  pop: (e, t) => tl.fromTo(e, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .65, ease: 'back.out(1.25)' }, t),
+  rise: (e, t) => tl.fromTo(e, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: 'power3.out' }, t),
+  left: (e, t) => tl.fromTo(e, { x: -160, opacity: 0 }, { x: 0, opacity: 1, duration: .75, ease: 'power3.out' }, t),
+  right: (e, t) => tl.fromTo(e, { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: .75, ease: 'power3.out' }, t),
+  drop: (e, t) => tl.fromTo(e, { y: -120, opacity: 0, rotation: -6 }, { y: 0, opacity: 1, rotation: 0, duration: .75, ease: 'back.out(1.2)' }, t),
+  fade: (e, t) => tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .65, ease: 'sine.inOut' }, t),
+  zoom: (e, t) => tl.fromTo(e, { scale: 1.7, opacity: 0 }, { scale: 1, opacity: 1, duration: .7, ease: 'power3.out' }, t),
   none: (e, t) => tl.set(e, { opacity: 1 }, t),
 };
 function titleHtml() { }
@@ -253,9 +253,9 @@ scenes.forEach((sc) => {
   const s = sc.s, S = s.start, E = s.end; const D = E - S;
   const first = sc.i === 0, last = sc.i === scenes.length - 1;
   tl.set(sc.wrap, { opacity: 1 }, Math.max(0, S - .01)); tl.set(sc.wrap, { opacity: 0 }, E + .25);
-  tl.fromTo(sc.wrap, { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: .45, ease: 'power2.out' }, Math.max(0, S - .12));
-  if (!last) tl.to(sc.wrap, { opacity: 0, scale: .97, duration: .32, ease: 'power2.in' }, E - .22);
-  tl.fromTo(sc.titleEl, { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: .45, ease: 'back.out(1.6)' }, S + .05);
+  tl.fromTo(sc.wrap, { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: .6, ease: 'power3.out' }, Math.max(0, S - .12));
+  if (!last) tl.to(sc.wrap, { opacity: 0, scale: .98, duration: .45, ease: 'sine.inOut' }, E - .22);
+  tl.fromTo(sc.titleEl, { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out' }, S + .05);
   if (!last) tl.to(sc.titleEl, { opacity: 0, y: -20, duration: .3 }, E - .25);
   tl.fromTo(sc.inner, { y: 12 }, { y: -8, duration: D, ease: 'sine.inOut' }, S);
   // elements
@@ -287,7 +287,7 @@ scenes.forEach((sc) => {
   w.querySelectorAll('.rk').forEach((c) => tl.fromTo(c, { y: 90 }, { y: -60, duration: D, ease: 'power1.in' }, S));
   w.querySelectorAll('.ck').forEach((c) => { const L = c.getTotalLength(); tl.fromTo(c, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: .6 }, S + 1); });
   w.querySelectorAll('.bcol i').forEach((c, bi) => { const n0 = c.closest('.bars'); const t0 = n0.dataset.at !== '' ? +n0.dataset.at : S + .8; tl.fromTo(c, { scaleY: 0 }, { scaleY: 1, duration: .55, ease: 'back.out(1.4)' }, t0 + .1 + bi * .12); });
-  w.querySelectorAll('.scatter .sd').forEach((c, ci) => { const n0 = c.closest('.scatter'); const t0 = n0.dataset.at !== '' ? +n0.dataset.at : S + .8; tl.fromTo(c, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: .3, ease: 'back.out(2)' }, t0 + ci * .03); });
+  w.querySelectorAll('.scatter .sd').forEach((c, ci) => { const n0 = c.closest('.scatter'); const t0 = n0.dataset.at !== '' ? +n0.dataset.at : S + .8; tl.fromTo(c, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: .5, ease: 'power3.out' }, t0 + ci * .03); });
   w.querySelectorAll('.scatter .nr').forEach((c, ci) => tl.to(c, { scale: 1.5, transformOrigin: '50% 50%', duration: .35, yoyo: true, repeat: 3, ease: 'sine.inOut' }, S + D * .55 + ci * .1));
   w.querySelectorAll('.bar').forEach((c, bi) => tl.fromTo(c, { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: .5, ease: 'back.out(1.5)' }, S + .6 + bi * .12));
   w.querySelectorAll('.bk').forEach((c, bi) => tl.fromTo(c, { opacity: 0, y: -20 }, { opacity: .85, y: 0, duration: .3 }, S + .1 + bi * .02));
@@ -307,7 +307,7 @@ scenes.forEach((sc) => {
   const nx = (SPEC.captions || [])[i + 1]; const t0 = c.start, t1 = nx ? Math.min(c.end, nx.start) : c.end;
   if (CH.narrator === 'sami') tl.fromTo('#sq', { y: 0 }, { y: -7, duration: .14, yoyo: true, repeat: 1, ease: 'sine.out' }, t0 + .05);
   tl.set(e, { opacity: 0 }, 0);
-  tl.fromTo(e, { opacity: 0, y: 24, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .22, ease: 'back.out(1.8)' }, t0);
+  tl.fromTo(e, { opacity: 0, y: 24, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .3, ease: 'power3.out' }, t0);
   tl.to(e, { opacity: 0, duration: .15 }, Math.max(t0 + .2, t1 - .08));
   const sp = e.firstChild; let fs = 56; e.style.opacity = 1;
   while (fs > 30 && (sp.getBoundingClientRect().height > 150 || sp.getBoundingClientRect().width > 990)) { fs -= 2; e.style.fontSize = fs + 'px'; }
