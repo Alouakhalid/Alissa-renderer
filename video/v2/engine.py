@@ -66,6 +66,14 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-f
 .capline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:56px;line-height:1.5}
 .capline span{background:var(--capbg,rgba(10,8,6,.72));border:3px solid var(--line2);padding:8px 36px;border-radius:44px;display:inline-block;max-width:1000px}
 .capline .kw{background:var(--accent);color:var(--ink);padding:0 14px;margin:0 4px;border-radius:12px;line-height:1.2;display:inline-block}
+.L-classic #floor,#floor{position:absolute;left:-600px;right:-600px;bottom:-40px;height:900px;transform:perspective(700px) rotateX(68deg);transform-origin:50% 100%;background-image:linear-gradient(var(--accent) 2px,transparent 2px),linear-gradient(90deg,var(--accent) 2px,transparent 2px);background-size:90px 90px;opacity:.3;-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);mask-image:linear-gradient(to top,#000 10%,transparent 85%)}
+.pt{position:absolute}#lsweep{position:absolute;top:-200px;left:0;width:340px;height:2400px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);transform:skewX(-18deg)}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.45) 100%)}
+.wipe{position:absolute;top:-100px;left:-100px;width:1300px;height:2200px;background:linear-gradient(100deg,transparent 0,var(--accent) 38%,var(--accent2) 62%,transparent 100%);transform:skewX(-14deg);opacity:.0}
+.burst{position:absolute;border-radius:50%;box-shadow:0 0 18px var(--accent)}
+.kw-w{display:inline-block;font-style:normal}.kw-w.kk{color:var(--accent);text-shadow:0 0 22px var(--accent)}
+.fx .box,.fx .doc{box-shadow:0 10px 40px rgba(0,0,0,.35),0 0 38px color-mix(in srgb,var(--accent) 28%,transparent)}
+.fx #art{perspective:1300px}.fx .scene{transform-style:preserve-3d}
 .L-flip #narrator{left:auto;right:30px;transform:scaleX(-1)}.L-flip #buddy{right:auto;left:40px}.L-flip #brand{left:auto;right:60px}.L-flip #logo{right:auto;left:56px}
 .L-broadcast #cap{left:0;right:0;top:1630px;height:210px;background:var(--capbg,rgba(10,8,6,.85));border-top:6px solid var(--accent)}.L-broadcast .capline span{background:transparent;border:0;border-radius:0;max-width:990px;padding:0 10px}
 .L-bigtop .stitle{font-size:92px}.L-bigtop #title{height:170px}.L-bigtop #narrator{transform:scale(.85);transform-origin:left bottom}

@@ -8,7 +8,7 @@ Object.entries(TH.vars || {}).forEach(([k, v]) => root.style.setProperty('--' + 
 const $ = (s, el = document) => el.querySelector(s);
 const el = (tag, cls, html, par) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (par) par.appendChild(e); return e; };
 const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const stage = $('#stage');
+const stage = $('#stage'); if (SPEC.fx) stage.classList.add('fx');
 const tl = gsap.timeline({ paused: true });
 const TOTAL = SPEC.duration || Math.max(...SPEC.scenes.map((s) => s.end));
 const problems = [];
@@ -253,8 +253,14 @@ scenes.forEach((sc) => {
   const s = sc.s, S = s.start, E = s.end; const D = E - S;
   const first = sc.i === 0, last = sc.i === scenes.length - 1;
   tl.set(sc.wrap, { opacity: 1 }, Math.max(0, S - .01)); tl.set(sc.wrap, { opacity: 0 }, E + .25);
+  if (SPEC.fx) {
+    // zoom-through: the old scene rushes toward the camera and blurs out, the next one arrives from depth
+    tl.fromTo(sc.wrap, { opacity: 0, scale: .72, rotationY: first ? 0 : -14, filter: first ? 'blur(0px)' : 'blur(14px)' }, { opacity: 1, scale: 1, rotationY: 0, filter: 'blur(0px)', duration: .75, ease: 'expo.out' }, Math.max(0, S - .2));
+    if (!last) tl.to(sc.wrap, { opacity: 0, scale: 1.55, rotationY: 12, filter: 'blur(16px)', duration: .5, ease: 'power3.in' }, E - .32);
+  } else {
   tl.fromTo(sc.wrap, { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: .6, ease: 'power3.out' }, Math.max(0, S - .12));
   if (!last) tl.to(sc.wrap, { opacity: 0, scale: .98, duration: .45, ease: 'sine.inOut' }, E - .22);
+  }
   tl.fromTo(sc.titleEl, { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out' }, S + .05);
   if (!last) tl.to(sc.titleEl, { opacity: 0, y: -20, duration: .3 }, E - .25);
   tl.fromTo(sc.inner, { y: 12 }, { y: -8, duration: D, ease: 'sine.inOut' }, S);
@@ -304,6 +310,16 @@ scenes.forEach((sc) => {
 (SPEC.captions || []).forEach((c, i) => {
   const e = el('div', 'capline', '', captionBox); e.dir = 'auto';
   e.innerHTML = '<span>' + String(c.t).split(/(\*[^*]+\*)/).map((p) => (p.startsWith('*') ? `<b class="kw">${esc(p.slice(1, -1))}</b>` : esc(p))).join('') + '</span>';
+  if (SPEC.fx && c.words && c.words.length) { // kinetic typography: every word lights up and pops exactly when it is spoken
+    const sp0 = e.firstChild; const kws = [...sp0.querySelectorAll('.kw')].map((x) => x.textContent);
+    sp0.innerHTML = c.words.map((w, k) => `<i class="kw-w${kws.some((q) => q.includes(w[0]) || w[0].includes(q)) ? ' kk' : ''}" data-k="${k}">${esc(w[0])}</i>`).join(' ');
+    sp0.querySelectorAll('i').forEach((wi, k) => { const w = c.words[k]; const ws = Math.max(0, w[1]), we = Math.max(ws + .12, w[2]);
+      tl.set(wi, { opacity: .38, y: 0, scale: 1 }, 0);
+      tl.to(wi, { opacity: 1, y: -7, scale: wi.classList.contains('kk') ? 1.28 : 1.14, duration: .13, ease: 'power3.out' }, ws);
+      tl.to(wi, { y: 0, scale: 1, duration: .28, ease: 'power2.out' }, Math.min(we, ws + .16));
+      if (wi.classList.contains('kk') && CH.buddy !== 'none') tl.to('#bFloat', { y: -34, duration: .16, yoyo: true, repeat: 1, ease: 'power2.out' }, ws);
+    });
+  }
   const nx = (SPEC.captions || [])[i + 1]; const t0 = c.start, t1 = nx ? Math.min(c.end, nx.start) : c.end;
   if (CH.narrator === 'sami') tl.fromTo('#sq', { y: 0 }, { y: -7, duration: .14, yoyo: true, repeat: 1, ease: 'sine.out' }, t0 + .05);
   tl.set(e, { opacity: 0 }, 0);
@@ -314,6 +330,52 @@ scenes.forEach((sc) => {
   e.style.opacity = 0;
   if (sp.getBoundingClientRect().height > 154 || sp.getBoundingClientRect().width > 992) problems.push('caption too big: ' + c.t.slice(0, 30));
 });
+
+// ---------- FX layer (SPEC.fx): depth, camera, light, particles, ring-draw ----------
+if (SPEC.fx) {
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const fxl = el('div', '', '', stage); fxl.id = 'fxlayer'; fxl.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden';
+  // 3D perspective floor grid, scrolling toward the camera
+  const floor = el('div', '', '', bg); floor.id = 'floor';
+  tl.fromTo(floor, { backgroundPosition: '0px 0px' }, { backgroundPosition: '0px 1400px', duration: TOTAL, ease: 'none' }, 0);
+  // parallax particle layers (far/mid/near) drifting up at different speeds
+  [[16, 5, .18, .35], [12, 9, .3, .8], [7, 16, .5, 1.6]].forEach(([n, sz, op, sp], li) => {
+    for (let i = 0; i < n; i++) {
+      const d = el('div', 'pt', '', bg); const z = sz * (.6 + rnd() * .8);
+      d.style.cssText += `width:${z}px;height:${z}px;left:${rnd() * 1040}px;top:${rnd() * 1900}px;opacity:${op};border-radius:50%;background:var(${li === 1 ? '--accent2' : '--accent'});filter:blur(${li === 2 ? 3 : 0}px)`;
+      tl.to(d, { y: -(900 + rnd() * 700) * sp, x: (rnd() - .5) * 120 * sp, duration: TOTAL, ease: 'none' }, 0);
+    }
+  });
+  // moving light sweep
+  const sweep = el('div', '', '', fxl); sweep.id = 'lsweep';
+  tl.fromTo(sweep, { x: -1500 }, { x: 1500, duration: 3.2, repeat: Math.ceil(TOTAL / 5), repeatDelay: 1.8, ease: 'sine.inOut' }, 1);
+  el('div', '', '', fxl).id = 'vig';
+  // camera: slow push/rotate per scene, alternating direction, with a little 3D yaw
+  const camTargets = ['#art', '#title'];
+  scenes.forEach((sc) => {
+    const S = sc.s.start, E = sc.s.end, dir = sc.i % 2 ? -1 : 1;
+    tl.fromTo('#art', { rotationZ: -1.4 * dir, rotationY: 5 * dir, x: -24 * dir, transformPerspective: 1300, scale: 1 }, { rotationZ: 1.4 * dir, rotationY: -5 * dir, x: 24 * dir, scale: 1.035, duration: E - S, ease: 'sine.inOut' }, S);
+    // accent wipe at the scene boundary
+    if (sc.i > 0) { const w = el('div', 'wipe', '', fxl); tl.fromTo(w, { x: -1700, opacity: 1 }, { x: 1700, duration: .62, ease: 'power3.inOut' }, S - .28); tl.set(w, { opacity: 0 }, S + .4); }
+    else { /* first scene: nothing to wipe */ }
+    // particle burst when the scene's first element lands
+    const t0 = S + .45; for (let i = 0; i < 26; i++) {
+      const p = el('div', 'burst', '', fxl); const ang = rnd() * Math.PI * 2, dist = 160 + rnd() * 380, sz = 6 + rnd() * 12;
+      p.style.cssText += `width:${sz}px;height:${sz}px;left:${540 - sz / 2}px;top:${760 - sz / 2}px;background:var(${i % 3 ? '--accent' : '--accent2'});opacity:0`;
+      tl.fromTo(p, { x: 0, y: 0, opacity: 1, scale: 1 }, { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, opacity: 0, scale: .1, duration: .9 + rnd() * .4, ease: 'power3.out' }, t0);
+    }
+    // ring that draws itself around the first box of the scene
+    const bx = sc.wrap.querySelector('.box, .doc, .cmp, .cards .card'); if (bx) {
+      const w = bx.offsetWidth, h = bx.offsetHeight, per = 2 * (w + h);
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ring.setAttribute('width', w + 24); ring.setAttribute('height', h + 24); ring.style.cssText = 'position:absolute;left:-12px;top:-12px;overflow:visible;pointer-events:none';
+      ring.innerHTML = `<rect x="3" y="3" width="${w + 18}" height="${h + 18}" rx="30" fill="none" stroke="var(--accent2)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${per}" stroke-dashoffset="${per}" class="rg"/>`;
+      if (getComputedStyle(bx).position === 'static') bx.style.position = 'relative'; bx.appendChild(ring);
+      const rg = ring.firstChild; tl.to(rg, { strokeDashoffset: 0, duration: .9, ease: 'power2.inOut' }, S + .5); tl.to(rg, { opacity: 0, duration: .5 }, S + 1.6);
+    }
+  });
+  // character life: Sami leans in and the buddy bobs harder on every scene start
+  scenes.forEach((sc) => { if (CH.narrator === 'sami') tl.fromTo('#narrator', { rotation: 0 }, { rotation: -3, duration: .4, yoyo: true, repeat: 1, ease: 'sine.inOut', transformOrigin: '50% 100%' }, sc.s.start + .3); });
+}
 
 window.TOTAL = TOTAL;
 window.seek = (x) => { tl.totalTime(Math.min(Math.max(0, x), TOTAL), false); };

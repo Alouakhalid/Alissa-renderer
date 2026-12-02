@@ -94,7 +94,7 @@ def main():
         words = ev or [(0, d - GAP, b["say"])]
         for j in range(0, len(words), 5):
             g = words[j:j + 5]; s = t0 + g[0][0]; e = t0 + (words[j + 5][0] if j + 5 < len(words) else d)
-            caps.append({"t": star(" ".join(w[2] for w in g), b.get("kw")), "start": round(s if j else t0, 3), "end": round(e, 3)})
+            caps.append({"t": star(" ".join(w[2] for w in g), b.get("kw")), "start": round(s if j else t0, 3), "end": round(e, 3), "words": [[w[2], round(t0 + w[0], 3), round(t0 + w[0] + w[1], 3)] for w in g]})
         stage, arrows = stage_for(b, t0, t1)
         sc = {"start": round(t0, 3), "end": round(t1, 3), "title": b.get("title") or star(b["say"][:40], b.get("kw")), "narrator": "wave" if i == 0 else ("cheer" if i == len(beats) - 1 else ("think" if b.get("kind") == "compare" else "point")),
               "buddy": "wave" if i == 0 else ("cheer" if i == len(beats) - 1 else "think"), "stage": stage, "arrows": arrows}
@@ -102,7 +102,7 @@ def main():
     lst = out / "list.txt"; lst.write_text("".join(f"file '{w}'\n" for w in wavs))
     subprocess.check_call(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c:a", "aac", "-b:a", "160k", str(out / "audio.m4a")])
     spec = {"duration": round(t, 3), "brand": {"top": src.get("brand", "ALISSA")}, "chars": {"narrator": style["narrator"], "buddy": style["buddy"]},
-            "theme": style["theme"], "layout": style["layout"], "captions": caps, "scenes": scenes}
+            "theme": style["theme"], "layout": style["layout"], "fx": src.get("fx", True), "captions": caps, "scenes": scenes}
     (out / "spec.json").write_text(json.dumps(spec, ensure_ascii=False))
     print(json.dumps({"style": style, "duration": spec["duration"], "scenes": len(scenes)}))
 
