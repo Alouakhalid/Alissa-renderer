@@ -10,7 +10,8 @@ window.make3D=function(host,W,H,seed){
  const fib=(i)=>{const y=1-2*(i+.5)/N, rr=Math.sqrt(1-y*y), a=i*2.399963; return [Math.cos(a)*rr*2.3,y*2.3,Math.sin(a)*rr*2.3]};
  shapes.push(Array.from({length:N},(_,i)=>fib(i)));
  shapes.push(Array.from({length:N},(_,i)=>{const k=i/N;const f=Math.floor(k*6),u=((k*6)%1)*2-1,v=(((i*7)%N)/N)*2-1;const c=1.9;const o=[[c,u*c,v*c],[-c,u*c,v*c],[u*c,c,v*c],[u*c,-c,v*c],[u*c,v*c,c],[u*c,v*c,-c]];return o[f]}));
- shapes.push(Array.from({length:N},(_,i)=>{const a=i/N*Math.PI*2*7,b=i/N*Math.PI*2;const R=2.0,q=.8;return [(R+q*Math.cos(a))*Math.cos(b),q*Math.sin(a)*1.3,(R+q*Math.cos(a))*Math.sin(b)]}));
+ shapes.push(Array.from({length:N},(_,i)=>{ // document page: frame outline + text lines
+  const f=i<44?0:1; if(f===0){const k=i/44*4,e=Math.floor(k),u=k%1;const w=1.15,h=1.6;return [[-w+2*w*u,h,0],[w,h-2*h*u,0],[w-2*w*u,-h,0],[-w,-h+2*h*u,0]][e]} const j=i-44,row=j%6,col=Math.floor(j/6);return [-.85+col*.13*1.0,1.0-row*.4,0.0+((col%3)*.04)]}));
  shapes.push(Array.from({length:N},(_,i)=>{const L=i%4,k=Math.floor(i/4);return [(L-1.5)*1.2,((k*37)%11/10-.5)*4.2,((k*13)%7/6-.5)*1.6]}));
  const pos=new Float32Array(N*3);
  const geo=new T.SphereGeometry(.05,12,10), mat=new T.MeshBasicMaterial({color:0xffb24a});
@@ -39,7 +40,7 @@ window.make3D=function(host,W,H,seed){
    edges.forEach((e,k)=>{for(let c=0;c<3;c++){lp[k*6+c]=pos[e[0]*3+c];lp[k*6+3+c]=pos[e[1]*3+c]}});lg.setDrawRange(0,edges.length*2);lg.attributes.position.needsUpdate=true;
    for(let p=0;p<24;p++){const e=edges[(p*17)%edges.length],f=((t*.9+p*.137)%1);for(let c=0;c<3;c++){D.position.setComponent(c,pos[e[0]*3+c]+(pos[e[1]*3+c]-pos[e[0]*3+c])*f)}D.scale.setScalar(.6+.8*Math.sin(f*Math.PI));D.updateMatrix();pulses.setMatrixAt(p,D.matrix)}
    pulses.instanceMatrix.needsUpdate=true;
-   sc.scale.setScalar(.5);sc.position.y=-.9;const root=sc;root.rotation.y=t*.45+sceneIdx*1.1;root.rotation.x=.25*Math.sin(t*.6);
-   cam.position.z=12.5-1.2*Math.sin(t*.5);
+   sc.scale.setScalar(.46);sc.position.y=-1.35;const root=sc;root.rotation.y=Math.sin(t*.8+sceneIdx)*.7;root.rotation.x=.25*Math.sin(t*.6);
+   cam.position.z=12.5-1.2*Math.sin(t*.5);cam.position.x=Math.sin(t*.45)*1.3;cam.position.y=.6+.5*Math.sin(t*.3);cam.lookAt(0,-.4,0);
    core.rotation.set(t*.8,t*.5,0);core.scale.setScalar(1+.12*Math.sin(t*5));ring.scale.setScalar(1+.06*Math.sin(t*3));ring2.scale.setScalar(1.25+.08*Math.sin(t*3+1));r.render(sc,cam);}};
 };})();
