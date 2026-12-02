@@ -16,7 +16,7 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: fetch spec from the private repo
@@ -48,7 +48,7 @@ jobs:
             pip install -q edge-tts
             python3 video/v2/compose_topic.py /tmp/spec.json /tmp/v2out
             python3 video/v2/engine.py /tmp/v2out/spec.json /tmp/$VID.html
-            FPS=$(python3 -c "import json;print(60 if json.load(open('/tmp/v2out/spec.json'))['duration']<=50 else 30)")
+            FPS=$(python3 -c "import json;d=json.load(open('/tmp/v2out/spec.json'));print(60 if (d['duration']<=50 and not d.get('gl')) else 30)")
             python3 video/v2/render2.py /tmp/$VID.html /tmp/$VID.mp4 --fps $FPS --audio /tmp/v2out/audio.m4a
             VOICE=done
           fi
