@@ -65,7 +65,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-f
 #cap{position:absolute;left:30px;right:30px;top:1590px;height:170px}
 .capline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:56px;line-height:1.5}
 .capline span{background:var(--capbg,rgba(10,8,6,.72));border:3px solid var(--line2);padding:8px 36px;border-radius:44px;display:inline-block;max-width:1000px}
-.capline .kw{background:var(--accent);color:var(--ink);padding:0 14px;margin:0 4px;border-radius:12px;line-height:1.2;display:inline-block}
+.capline .kw{background:var(--accent);color:var(--ink);padding:0 14px;margin:0 4px;border-radius:12px;line-height:1.2;display:inline-block}.capline i{padding:0 10px}
 .L-classic #floor,#floor{position:absolute;left:-600px;right:-600px;bottom:-40px;height:900px;transform:perspective(700px) rotateX(68deg);transform-origin:50% 100%;background-image:linear-gradient(var(--accent) 2px,transparent 2px),linear-gradient(90deg,var(--accent) 2px,transparent 2px);background-size:90px 90px;opacity:.3;-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);mask-image:linear-gradient(to top,#000 10%,transparent 85%)}
 .pt{position:absolute}#lsweep{position:absolute;top:-200px;left:0;width:340px;height:2400px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);transform:skewX(-18deg)}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.45) 100%)}

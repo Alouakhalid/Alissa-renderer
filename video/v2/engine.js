@@ -320,7 +320,7 @@ scenes.forEach((sc) => {
     sp0.innerHTML = c.words.map((w, k) => `<i class="kw-w${kws.some((q) => q.includes(w[0]) || w[0].includes(q)) ? ' kk' : ''}" data-k="${k}">${esc(w[0])}</i>`).join(' ');
     sp0.querySelectorAll('i').forEach((wi, k) => { const w = c.words[k]; const ws = Math.max(0, w[1]), we = Math.max(ws + .12, w[2]);
       tl.set(wi, { opacity: .38, y: 0, scale: 1 }, 0);
-      tl.to(wi, { opacity: 1, y: -7, scale: wi.classList.contains('kk') ? 1.28 : 1.14, duration: .13, ease: 'power3.out' }, ws);
+      tl.to(wi, { opacity: 1, y: -7, scale: wi.classList.contains('kk') ? 1.22 : 1.10, duration: .13, ease: 'power3.out' }, ws);
       tl.to(wi, { y: 0, scale: 1, duration: .28, ease: 'power2.out' }, Math.min(we, ws + .16));
       if (wi.classList.contains('kk') && CH.buddy !== 'none') tl.to('#bFloat', { y: -34, duration: .16, yoyo: true, repeat: 1, ease: 'power2.out' }, ws);
     });
