@@ -49,9 +49,10 @@ def stage_for(b, t0, t1):
     icon = b.get("icon", "bulb")
     items = [str(x) for x in (b.get("items") or [])][:4]
     if k == "cards" and items:
-        return [{"k": "cards", "at": a, "items": items}], []
+        # stagger the cards across the first ~60% of the scene so a long scene has no dead middle, plus a late pulse
+        return [{"k": "cards", "at": a, "stagger": True, "step": max(0.5, span * 0.18), "pulse2": t0 + span * 0.62, "items": items}], []
     if k == "compare" and b.get("left") and b.get("right"):
-        return [{"k": "compare", "at": a, "verdict": bool(b.get("verdict")), "left": {"title": b["left"]["title"], "items": b["left"].get("items", [])[:3]}, "right": {"title": b["right"]["title"], "items": b["right"].get("items", [])[:3]}}], []
+        return [{"k": "compare", "at": a, "at2": t0 + max(0.9, span * 0.45), "verdict": bool(b.get("verdict")), "left": {"title": b["left"]["title"], "items": b["left"].get("items", [])[:3]}, "right": {"title": b["right"]["title"], "items": b["right"].get("items", [])[:3]}}], []
     if k == "bars" and b.get("bars"):
         return [{"k": "bars", "at": a, "items": [{"l": str(x[0]), "v": int(x[1])} for x in b["bars"][:5]], "hl": [len(b["bars"][:5]) - 1]}], []
     if k == "steps" and len(items) >= 2:
@@ -62,7 +63,7 @@ def stage_for(b, t0, t1):
         for s in st:
             if s["icon"] is None: del s["icon"]
         return st, ar
-    st = [{"k": "box", "id": "h", "at": a, "text": items[0] if items else b.get("title", "").replace("*", ""), "tone": "accent", "icon": icon, "size": "lg"}]
+    st = [{"k": "box", "id": "h", "at": a, "text": items[0] if items else b.get("title", "").replace("*", ""), "tone": "accent", "icon": icon, "size": "lg", "pulse2": t0 + span * 0.58}]
     ar = []
     if len(items) > 1:
         st.append({"k": "box", "id": "h2", "at": a2, "text": items[1], "tone": "glass"})

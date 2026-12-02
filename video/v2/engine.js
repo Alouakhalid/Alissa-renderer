@@ -138,14 +138,18 @@ function mk(n, par, sc) {
     e = el('div', 'scatter', `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${pts.map((p, i) => `<circle class="sd${near.includes(i) ? ' nr' : ''}" cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="${near.includes(i) ? 11 : 7}"/>`).join('')}<path class="sq" d="M${q[0]} ${q[1] - 24} l7 17 l18 2 l-14 12 l5 18 l-16 -10 l-16 10 l5 -18 l-14 -12 l18 -2z"/></svg>` + (n.label ? `<div class="slab">${esc(n.label)}</div>` : ''), par);
     return common(e);
   }
-  if (k === 'cards') { // stack of small document cards (chunks)
+  if (k === 'cards') { // stack of small document cards (chunks); stagger = each card lands on its own beat (kills the dead middle of long scenes)
     e = el('div', 'cards', '', par);
-    (n.items || []).forEach((t, i) => { const c = el('div', 'card' + ((n.hl || []).includes(i) ? ' hl' : ''), '', e); const h = el('div', 'ctag', esc(t), c); h.dir = 'auto'; for (let j = 0; j < 3; j++) { const l = el('div', 'skel', '', c); l.style.width = (90 - j * 18) + '%'; } });
+    const step = n.step || 0.55, base = n.at != null ? n.at : 0;
+    const kids = (n.items || []).map((t, i) => { const c = el('div', 'card' + ((n.hl || []).includes(i) ? ' hl' : ''), '', e); const h = el('div', 'ctag', esc(t), c); h.dir = 'auto'; for (let j = 0; j < 3; j++) { const l = el('div', 'skel', '', c); l.style.width = (90 - j * 18) + '%'; } return c; });
+    if (n.stagger && kids.length) { n.in = 'none'; kids.forEach((c, i) => reg.anims.push({ e: c, n: { at: base + i * step, in: 'pop' }, sc })); }
     return common(e);
   }
-  if (k === 'compare') { // two columns: left (bad/before) vs right (good/after)
+  if (k === 'compare') { // two columns: left (bad/before) vs right (good/after); at2 = right column lands on its own beat
     e = el('div', 'cmp', '', par);
-    ['left', 'right'].forEach((side, si) => { const d = n[side] || {}; const c = el('div', 'cmpc ' + (n.verdict ? (si ? 'good' : 'bad') : (si ? 'good' : 'neu')), '', e); const h = el('div', 'cmph', esc(d.title || ''), c); h.dir = 'auto'; (d.items || []).forEach((t) => { const r = el('div', 'cmpi', `<b>${n.verdict ? (si ? '\u2713' : '\u2717') : '\u2022'}</b><span>${esc(t)}</span>`, c); $('span', r).dir = 'auto'; reg.fits.push($('span', r)); }); });
+    const cols = [];
+    ['left', 'right'].forEach((side, si) => { const d = n[side] || {}; const c = el('div', 'cmpc ' + (n.verdict ? (si ? 'good' : 'bad') : (si ? 'good' : 'neu')), '', e); cols.push(c); const h = el('div', 'cmph', esc(d.title || ''), c); h.dir = 'auto'; (d.items || []).forEach((t) => { const r = el('div', 'cmpi', `<b>${n.verdict ? (si ? '\u2713' : '\u2717') : '\u2022'}</b><span>${esc(t)}</span>`, c); $('span', r).dir = 'auto'; reg.fits.push($('span', r)); }); });
+    if (n.at2 != null && cols.length === 2) { n.in = 'none'; cols.forEach((c, si) => reg.anims.push({ e: c, n: { at: si ? n.at2 : n.at, in: si ? 'right' : 'left' }, sc })); }
     return common(e);
   }
   e = el('div', 'txt', esc(n.text || ''), par); return common(e);
@@ -273,6 +277,7 @@ scenes.forEach((sc) => {
     tl.set(x.e, { opacity: 0 }, 0);
     (ENTER[n.in || 'pop'] || ENTER.pop)(x.e, t0);
     if (n.pulse) tl.to(x.e, { scale: 1.06, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, t0 + .6);
+    if (n.pulse2 != null) tl.to(x.e, { scale: 1.06, duration: .25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, n.pulse2);
     if (n.out != null) tl.to(x.e, { opacity: 0, scale: .8, duration: .3 }, n.out);
   });
   // arrows draw in
@@ -324,7 +329,9 @@ scenes.forEach((sc) => {
   if (CH.narrator === 'sami') tl.fromTo('#sq', { y: 0 }, { y: -7, duration: .14, yoyo: true, repeat: 1, ease: 'sine.out' }, t0 + .05);
   tl.set(e, { opacity: 0 }, 0);
   tl.fromTo(e, { opacity: 0, y: 24, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .3, ease: 'power3.out' }, t0);
-  tl.to(e, { opacity: 0, duration: .15 }, Math.max(t0 + .2, t1 - .08));
+  // fade must FINISH before the next caption enters (was: start at t1-.08, end t1+.07 -> 70ms double-caption flash;
+  // for the last caption t1=TOTAL, so it also got cut mid-fade on the final frame)
+  tl.to(e, { opacity: 0, duration: .22 }, Math.max(t0 + .2, t1 - .30));
   const sp = e.firstChild; let fs = 56; e.style.opacity = 1;
   while (fs > 30 && (sp.getBoundingClientRect().height > 150 || sp.getBoundingClientRect().width > 990)) { fs -= 2; e.style.fontSize = fs + 'px'; }
   e.style.opacity = 0;
