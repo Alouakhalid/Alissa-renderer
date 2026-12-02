@@ -102,7 +102,7 @@ def main():
     lst = out / "list.txt"; lst.write_text("".join(f"file '{w}'\n" for w in wavs))
     subprocess.check_call(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c:a", "aac", "-b:a", "160k", str(out / "audio.m4a")])
     spec = {"duration": round(t, 3), "brand": {"top": src.get("brand", "ALISSA")}, "chars": {"narrator": style["narrator"], "buddy": style["buddy"]},
-            "theme": style["theme"], "layout": style["layout"], "fx": src.get("fx", True), "captions": caps, "scenes": scenes}
+            "theme": style["theme"], "layout": style["layout"], "fx": src.get("fx", True), "gl": bool(src.get("gl", False)), "captions": caps, "scenes": scenes}
     (out / "spec.json").write_text(json.dumps(spec, ensure_ascii=False))
     print(json.dumps({"style": style, "duration": spec["duration"], "scenes": len(scenes)}))
 

@@ -122,10 +122,13 @@ def shell(spec_json: str, lay: str = 'classic', buddy: str = 'nuro') -> str:
     BUD = BLOB if buddy == 'blob' else NURO
     gsap = (HERE.parent / "node_modules/gsap/dist/gsap.min.js").read_text()
     js = (HERE / "engine.js").read_text().replace("__SPEC__", spec_json)
-    return f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>
-<div id="stage" class="L-{lay}"><div id="bg"></div><div id="tracker"></div><div id="brand"></div><img id="logo"/>
+    gl = '"gl":true' in spec_json.replace(" ", "")
+    GLJS = ("<script>" + (HERE / "vendor/three.iife.js").read_text() + "</script><script>" + (HERE / "vendor/hero3d.js").read_text() + "</script>") if gl else ""
+    GLDIV = '<div id="gl"></div>' if gl else ""
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}#gl{{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:.9;pointer-events:none;z-index:1}}</style></head><body>
+<div id="stage" class="L-{lay}"><div id="bg"></div>{GLDIV}<div id="tracker"></div><div id="brand"></div><img id="logo"/>
 <div id="title"></div><div id="art"></div><div id="characters">{SAMI}{BUD}</div><div id="cap"></div></div>
-<script>{gsap}</script><script>{js}</script></body></html>"""
+{GLJS}<script>{gsap}</script><script>{js}</script></body></html>"""
 
 
 def build(spec: dict) -> str:

@@ -378,6 +378,8 @@ if (SPEC.fx) {
 }
 
 window.TOTAL = TOTAL;
-window.seek = (x) => { tl.totalTime(Math.min(Math.max(0, x), TOTAL), false); };
+let GL = null; if (SPEC.gl && window.make3D) GL = window.make3D($('#gl'), 1080, 1920, 7);
+window.seek = (x) => { tl.totalTime(Math.min(Math.max(0, x), TOTAL), false);
+  if (GL) { const sc = SPEC.scenes; let i = sc.findIndex((s) => x >= s.start && x < s.end); if (i < 0) i = sc.length - 1; const s = sc[i]; GL.render(x, i, (x - (s.end - 1.1)) / 1.0); } };
 window.QA = () => problems;
 window.DBG = () => scenes.map((sc) => ({ i: sc.i, k: sc.k, body: (() => { const b = $('.artbody', sc.inner); return [b.offsetWidth, b.offsetHeight]; })(), arrows: (sc.svgPaths || []).filter((p) => p.p1).map((p) => [p.p1, p.p2]) }));

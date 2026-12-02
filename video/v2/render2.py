@@ -6,7 +6,7 @@ ap = argparse.ArgumentParser(); ap.add_argument("html"); ap.add_argument("out");
 ap.add_argument("--frames"); ap.add_argument("--range"); ap.add_argument("--framesdir"); ap.add_argument("--force", action="store_true"); ap.add_argument("--port", type=int, default=9444)
 a = ap.parse_args()
 prof = tempfile.mkdtemp(); chrome = shutil.which("google-chrome") or shutil.which("chromium") or "chromium-browser"
-p = subprocess.Popen([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", f"--remote-debugging-port={a.port}", f"--user-data-dir={prof}", "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+p = subprocess.Popen([chrome, "--headless=new", "--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--hide-scrollbars", f"--remote-debugging-port={a.port}", f"--user-data-dir={prof}", "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 tabs = None
 for _ in range(60):
     try: tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{a.port}/json").read()); break
