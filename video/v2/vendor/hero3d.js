@@ -21,9 +21,16 @@ window.make3D=function(host,W,H,seed){
  for(let i=0;i<N;i++){let b=[];for(let j=0;j<N;j++)if(j!==i){const d=(i*31+j*17)%97;b.push([d,j])}b.sort((x,y)=>x[0]-y[0]);for(let k=0;k<3;k++)if(edges.length<MAXE)edges.push([i,b[k][1]])}
  const pg=new T.SphereGeometry(.09,10,8), pm=new T.MeshBasicMaterial({color:0x7be0ff}); const pulses=new T.InstancedMesh(pg,pm,24); sc.add(pulses);
  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+
+ const ch=new T.Group(); sc.add(ch); ch.visible=false;
+ const L1=new T.DirectionalLight(0xffffff,2.2); L1.position.set(3,5,6); sc.add(L1); sc.add(new T.AmbientLight(0x8a6a9a,1.1));
+ const cubes=[]; const cm=[0xffb24a,0xff6f91,0x7be0ff];
+ for(let x=0;x<3;x++)for(let y=0;y<3;y++)for(let z=0;z<3;z++){const m=new T.Mesh(new T.BoxGeometry(.78,.78,.78),new T.MeshStandardMaterial({color:cm[(x+y+z)%3],metalness:.35,roughness:.28}));m.userData={x:x-1,y:y-1,z:z-1};ch.add(m);cubes.push(m)}
  const D=new T.Object3D();
  const core=new T.Mesh(new T.IcosahedronGeometry(1.1,1),new T.MeshBasicMaterial({color:0xffb24a,wireframe:true,transparent:true,opacity:.5})); sc.add(core);
- return {render(t,sceneIdx,phase){ // phase 0..1 within morph
+ return {render(t,sceneIdx,phase){
+   if(sceneIdx%2===1){nodes.visible=false;lines.visible=false;pulses.visible=false;core.visible=false;ch.visible=true;const p=Math.min(1,Math.max(0,phase));const sp=Math.sin(Math.min(1,(t*.7)%1.6)*Math.PI/1.6)*0; const open=.5+.5*Math.sin(t*2.2); cubes.forEach((m,i)=>{const u=m.userData,k=.8+.95*open;m.position.set(u.x*k,u.y*k,u.z*k);m.rotation.set(open*u.x*.9,open*u.y*.9,0)});ch.rotation.y=t*.7;ch.rotation.x=.4;ch.scale.setScalar(.27);ch.position.y=-1.1;r.render(sc,cam);return}
+   nodes.visible=true;lines.visible=true;pulses.visible=true;core.visible=true;ch.visible=false; // phase 0..1 within morph
    const a=shapes[sceneIdx%4], b=shapes[(sceneIdx+1)%4], m=ease(Math.min(1,Math.max(0,phase)));
    for(let i=0;i<N;i++){for(let c=0;c<3;c++)pos[i*3+c]=a[i][c]+(b[i][c]-a[i][c])*m;
      const sc2=1+.35*Math.sin(t*4+i);D.position.set(pos[i*3],pos[i*3+1],pos[i*3+2]);D.scale.setScalar(sc2);D.updateMatrix();nodes.setMatrixAt(i,D.matrix)}
