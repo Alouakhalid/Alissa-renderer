@@ -5,6 +5,10 @@ on:
       id:
         description: "video id in the private repo (videos/queue/<id>.json)"
         required: true
+      deliver:
+        description: "true = ping the dashboard so Alissa sends the MP4 to Ali on Telegram; false = render and push only (tests)"
+        required: false
+        default: "true"
       voice:
         description: "en | ar | ar-eg"
         required: false
@@ -80,7 +84,7 @@ jobs:
               print("pushed:", json.load(r)["content"]["path"])
           PYEOF2
       - name: tell the dashboard the video is ready
-        if: success()
+        if: success() && inputs.deliver != 'false'
         env:
           HUB_KEY: ${{ secrets.HUB_KEY }}
           VID: ${{ inputs.id }}
