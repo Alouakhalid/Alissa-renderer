@@ -9,7 +9,7 @@ THEMES = {
     "ocean": {"vars": {"bg": "#06141f", "bg2": "#0c2a3d", "line": "rgba(80,200,255,.08)", "line2": "#2f6f8f", "paper": "#e6f6ff", "ink": "#082033", "accent": "#2cc4ff", "accent2": "#7cf0c2", "hot": "#ff7a8a", "text": "#eaf8ff"}, "motif": "waves"},
     "sunrise": {"vars": {"bg": "#1b0f1f", "bg2": "#3a1b35", "line": "rgba(255,160,120,.08)", "line2": "#8a4a63", "paper": "#fff1e6", "ink": "#3a1b2e", "accent": "#ffb24a", "accent2": "#ff6f91", "hot": "#7be0ff", "text": "#fff3ea"}, "motif": "dots"},
     "forest": {"vars": {"bg": "#0b1a12", "bg2": "#15301f", "line": "rgba(140,230,150,.07)", "line2": "#4f7f5a", "paper": "#eef8e6", "ink": "#10281a", "accent": "#7ddf6b", "accent2": "#ffd55e", "hot": "#ff8a5c", "text": "#f0fbe9"}, "motif": "diag"},
-    "paperlight": {"vars": {"bg": "#f4efe6", "bg2": "#e7dfd0", "line": "rgba(60,50,40,.07)", "line2": "#9b8f7d", "paper": "#ffffff", "ink": "#2b2620", "accent": "#e2572f", "accent2": "#1f7a8c", "hot": "#f2a900", "text": "#2b2620"}, "motif": "dots"},
+    "paperlight": {"vars": {"bg": "#f4efe6", "bg2": "#e7dfd0", "line": "rgba(60,50,40,.07)", "line2": "#9b8f7d", "paper": "#ffffff", "ink": "#2b2620", "capbg": "rgba(255,255,255,.92)", "accent": "#e2572f", "accent2": "#1f7a8c", "hot": "#f2a900", "text": "#2b2620"}, "motif": "dots"},
 }
 
 CSS = """
@@ -64,7 +64,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-f
 #narrator{position:absolute;left:30px;top:0;width:290px;height:450px}#buddy{position:absolute;right:40px;top:50px;width:260px;height:380px}
 #cap{position:absolute;left:30px;right:30px;top:1590px;height:170px}
 .capline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:56px;line-height:1.5}
-.capline span{background:rgba(10,8,6,.72);border:3px solid var(--line2);padding:8px 36px;border-radius:44px;display:inline-block;max-width:1000px}
+.capline span{background:var(--capbg,rgba(10,8,6,.72));border:3px solid var(--line2);padding:8px 36px;border-radius:44px;display:inline-block;max-width:1000px}
 .capline .kw{background:var(--accent);color:var(--ink);padding:0 14px;margin:0 4px;border-radius:12px;line-height:1.2;display:inline-block}
 """
 
