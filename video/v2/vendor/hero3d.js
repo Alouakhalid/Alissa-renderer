@@ -11,7 +11,7 @@ window.make3D=function(host,W,H,seed){
  shapes.push(Array.from({length:N},(_,i)=>fib(i)));
  shapes.push(Array.from({length:N},(_,i)=>{const k=i/N;const f=Math.floor(k*6),u=((k*6)%1)*2-1,v=(((i*7)%N)/N)*2-1;const c=1.9;const o=[[c,u*c,v*c],[-c,u*c,v*c],[u*c,c,v*c],[u*c,-c,v*c],[u*c,v*c,c],[u*c,v*c,-c]];return o[f]}));
  shapes.push(Array.from({length:N},(_,i)=>{const a=i/N*Math.PI*2*7,b=i/N*Math.PI*2;const R=2.0,q=.8;return [(R+q*Math.cos(a))*Math.cos(b),q*Math.sin(a)*1.3,(R+q*Math.cos(a))*Math.sin(b)]}));
- shapes.push(Array.from({length:N},(_,i)=>{const L=i%4,k=Math.floor(i/4);return [(L-1.5)*1.7,((k*37)%11/10-.5)*4.2,((k*13)%7/6-.5)*1.6]}));
+ shapes.push(Array.from({length:N},(_,i)=>{const L=i%4,k=Math.floor(i/4);return [(L-1.5)*1.2,((k*37)%11/10-.5)*4.2,((k*13)%7/6-.5)*1.6]}));
  const pos=new Float32Array(N*3);
  const geo=new T.SphereGeometry(.05,12,10), mat=new T.MeshBasicMaterial({color:0xffb24a});
  const nodes=new T.InstancedMesh(geo,mat,N); sc.add(nodes);
@@ -31,7 +31,7 @@ window.make3D=function(host,W,H,seed){
    edges.forEach((e,k)=>{for(let c=0;c<3;c++){lp[k*6+c]=pos[e[0]*3+c];lp[k*6+3+c]=pos[e[1]*3+c]}});lg.setDrawRange(0,edges.length*2);lg.attributes.position.needsUpdate=true;
    for(let p=0;p<24;p++){const e=edges[(p*17)%edges.length],f=((t*.9+p*.137)%1);for(let c=0;c<3;c++){D.position.setComponent(c,pos[e[0]*3+c]+(pos[e[1]*3+c]-pos[e[0]*3+c])*f)}D.scale.setScalar(.6+.8*Math.sin(f*Math.PI));D.updateMatrix();pulses.setMatrixAt(p,D.matrix)}
    pulses.instanceMatrix.needsUpdate=true;
-   sc.scale.setScalar(.55);sc.position.y=-.9;const root=sc;root.rotation.y=t*.45+sceneIdx*1.1;root.rotation.x=.25*Math.sin(t*.6);
+   sc.scale.setScalar(.4);sc.position.y=-1.2;const root=sc;root.rotation.y=t*.45+sceneIdx*1.1;root.rotation.x=.25*Math.sin(t*.6);
    cam.position.z=12.5-1.2*Math.sin(t*.5);
    core.rotation.set(t*.8,t*.5,0);core.scale.setScalar(1+.12*Math.sin(t*5));r.render(sc,cam);}};
 };})();

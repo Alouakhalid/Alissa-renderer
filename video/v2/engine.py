@@ -76,7 +76,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-f
 .fx #art{perspective:1300px}.fx .scene{transform-style:preserve-3d}
 .L-flip #narrator{left:auto;right:30px;transform:scaleX(-1)}.L-flip #buddy{right:auto;left:40px}.L-flip #brand{left:auto;right:60px}.L-flip #logo{right:auto;left:56px}
 .L-broadcast #cap{left:0;right:0;top:1630px;height:210px;background:var(--capbg,rgba(10,8,6,.85));border-top:6px solid var(--accent)}.L-broadcast .capline span{background:transparent;border:0;border-radius:0;max-width:990px;padding:0 10px}
-.L-bigtop .stitle{font-size:92px}.L-bigtop #title{height:170px}.L-bigtop #narrator{transform:scale(.85);transform-origin:left bottom}
+.L-bigtop .stitle{font-size:74px;line-height:1.08}.L-bigtop #title{top:105px;height:210px}.L-bigtop #art{top:350px;height:760px}.L-bigtop #narrator{transform:scale(.85);transform-origin:left bottom}
 """
 
 SAMI = """<svg id="narrator" viewBox="0 0 400 640" style="overflow:visible"><ellipse cx="200" cy="626" rx="95" ry="12" fill="rgba(0,0,0,.35)"/>
