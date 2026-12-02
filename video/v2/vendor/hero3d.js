@@ -23,13 +23,14 @@ window.make3D=function(host,W,H,seed){
  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 
  const ch=new T.Group(); sc.add(ch); ch.visible=false;
- const L1=new T.DirectionalLight(0xffffff,2.2); L1.position.set(3,5,6); sc.add(L1); sc.add(new T.AmbientLight(0x8a6a9a,1.1));
+ const L1=new T.DirectionalLight(0xffffff,2.2); L1.position.set(3,5,6); sc.add(L1); sc.add(new T.AmbientLight(0x8a6a9a,1.1));const L2=new T.PointLight(0x7be0ff,60,30);L2.position.set(-4,-2,5);sc.add(L2);const L3=new T.PointLight(0xff6f91,50,30);L3.position.set(4,3,3);sc.add(L3);
+ const ring=new T.Mesh(new T.TorusGeometry(2.0,.03,8,120),new T.MeshBasicMaterial({color:0xffb24a,transparent:true,opacity:.7,blending:T.AdditiveBlending}));ring.rotation.x=Math.PI/2;ring.position.y=-2.5;sc.add(ring);const ring2=ring.clone();ring2.scale.setScalar(1.25);ring2.material=ring.material.clone();ring2.material.opacity=.3;sc.add(ring2);
  const cubes=[]; const cm=[0xffb24a,0xff6f91,0x7be0ff];
- for(let x=0;x<3;x++)for(let y=0;y<3;y++)for(let z=0;z<3;z++){const m=new T.Mesh(new T.BoxGeometry(.78,.78,.78),new T.MeshStandardMaterial({color:cm[(x+y+z)%3],metalness:.35,roughness:.28}));m.userData={x:x-1,y:y-1,z:z-1};ch.add(m);cubes.push(m)}
+ for(let x=0;x<3;x++)for(let y=0;y<3;y++)for(let z=0;z<3;z++){const m=new T.Mesh(new T.BoxGeometry(.78,.78,.78),new T.MeshPhysicalMaterial({color:cm[(x+y+z)%3],metalness:.25,roughness:.18,clearcoat:1,clearcoatRoughness:.08,emissive:cm[(x+y+z)%3],emissiveIntensity:.18}));m.userData={x:x-1,y:y-1,z:z-1};ch.add(m);cubes.push(m)}
  const D=new T.Object3D();
  const core=new T.Mesh(new T.IcosahedronGeometry(1.1,1),new T.MeshBasicMaterial({color:0xffb24a,wireframe:true,transparent:true,opacity:.5})); sc.add(core);
  return {render(t,sceneIdx,phase){
-   if(sceneIdx%2===1){nodes.visible=false;lines.visible=false;pulses.visible=false;core.visible=false;ch.visible=true;const p=Math.min(1,Math.max(0,phase));const sp=Math.sin(Math.min(1,(t*.7)%1.6)*Math.PI/1.6)*0; const open=.5+.5*Math.sin(t*2.2); cubes.forEach((m,i)=>{const u=m.userData,k=.8+.95*open;m.position.set(u.x*k,u.y*k,u.z*k);m.rotation.set(open*u.x*.9,open*u.y*.9,0)});ch.rotation.y=t*.7;ch.rotation.x=.4;ch.scale.setScalar(.27);ch.position.y=-1.1;r.render(sc,cam);return}
+   if(sceneIdx%2===1){nodes.visible=false;lines.visible=false;pulses.visible=false;core.visible=false;ch.visible=true;const p=Math.min(1,Math.max(0,phase));const sp=Math.sin(Math.min(1,(t*.7)%1.6)*Math.PI/1.6)*0; const open=.5+.5*Math.sin(t*2.2); cubes.forEach((m,i)=>{const u=m.userData,k=.8+.95*open;m.position.set(u.x*k,u.y*k,u.z*k);m.rotation.set(open*u.x*.9,open*u.y*.9,0)});ch.rotation.y=t*.7;ch.rotation.x=.4;ch.scale.setScalar(.46);ch.position.y=-1.0;ring.scale.setScalar(1+.06*Math.sin(t*3));ring2.scale.setScalar(1.25+.08*Math.sin(t*3+1));r.render(sc,cam);return}
    nodes.visible=true;lines.visible=true;pulses.visible=true;core.visible=true;ch.visible=false; // phase 0..1 within morph
    const a=shapes[sceneIdx%4], b=shapes[(sceneIdx+1)%4], m=ease(Math.min(1,Math.max(0,phase)));
    for(let i=0;i<N;i++){for(let c=0;c<3;c++)pos[i*3+c]=a[i][c]+(b[i][c]-a[i][c])*m;
@@ -38,7 +39,7 @@ window.make3D=function(host,W,H,seed){
    edges.forEach((e,k)=>{for(let c=0;c<3;c++){lp[k*6+c]=pos[e[0]*3+c];lp[k*6+3+c]=pos[e[1]*3+c]}});lg.setDrawRange(0,edges.length*2);lg.attributes.position.needsUpdate=true;
    for(let p=0;p<24;p++){const e=edges[(p*17)%edges.length],f=((t*.9+p*.137)%1);for(let c=0;c<3;c++){D.position.setComponent(c,pos[e[0]*3+c]+(pos[e[1]*3+c]-pos[e[0]*3+c])*f)}D.scale.setScalar(.6+.8*Math.sin(f*Math.PI));D.updateMatrix();pulses.setMatrixAt(p,D.matrix)}
    pulses.instanceMatrix.needsUpdate=true;
-   sc.scale.setScalar(.4);sc.position.y=-1.2;const root=sc;root.rotation.y=t*.45+sceneIdx*1.1;root.rotation.x=.25*Math.sin(t*.6);
+   sc.scale.setScalar(.5);sc.position.y=-.9;const root=sc;root.rotation.y=t*.45+sceneIdx*1.1;root.rotation.x=.25*Math.sin(t*.6);
    cam.position.z=12.5-1.2*Math.sin(t*.5);
-   core.rotation.set(t*.8,t*.5,0);core.scale.setScalar(1+.12*Math.sin(t*5));r.render(sc,cam);}};
+   core.rotation.set(t*.8,t*.5,0);core.scale.setScalar(1+.12*Math.sin(t*5));ring.scale.setScalar(1+.06*Math.sin(t*3));ring2.scale.setScalar(1.25+.08*Math.sin(t*3+1));r.render(sc,cam);}};
 };})();
