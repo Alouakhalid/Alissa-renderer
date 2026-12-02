@@ -66,6 +66,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-f
 .capline{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:56px;line-height:1.5}
 .capline span{background:var(--capbg,rgba(10,8,6,.72));border:3px solid var(--line2);padding:8px 36px;border-radius:44px;display:inline-block;max-width:1000px}
 .capline .kw{background:var(--accent);color:var(--ink);padding:0 14px;margin:0 4px;border-radius:12px;line-height:1.2;display:inline-block}
+.L-flip #narrator{left:auto;right:30px;transform:scaleX(-1)}.L-flip #buddy{right:auto;left:40px}.L-flip #brand{left:auto;right:60px}.L-flip #logo{right:auto;left:56px}
+.L-broadcast #cap{left:0;right:0;top:1630px;height:210px;background:var(--capbg,rgba(10,8,6,.85));border-top:6px solid var(--accent)}.L-broadcast .capline span{background:transparent;border:0;border-radius:0;max-width:990px;padding:0 10px}
+.L-bigtop .stitle{font-size:92px}.L-bigtop #title{height:170px}.L-bigtop #narrator{transform:scale(.85);transform-origin:left bottom}
 """
 
 SAMI = """<svg id="narrator" viewBox="0 0 400 640" style="overflow:visible"><ellipse cx="200" cy="626" rx="95" ry="12" fill="rgba(0,0,0,.35)"/>
@@ -94,13 +97,26 @@ NURO = """<svg id="buddy" viewBox="0 0 360 420" style="overflow:visible"><g id="
 <ellipse class="eye" cx="152" cy="125" rx="15" ry="18" fill="var(--accent2)"/><ellipse class="eye" cx="208" cy="125" rx="15" ry="18" fill="var(--accent2)"/>
 </g></g></svg>"""
 
+BLOB = """<svg id="buddy" viewBox="0 0 360 420" style="overflow:visible"><g id="bFloat"><ellipse class="glow" cx="180" cy="402" rx="90" ry="12" fill="var(--accent2)" opacity=".25"/>
+<g id="bBody">
+<g id="bArmL"><line x1="110" y1="215" x2="66" y2="262" stroke="var(--accent2)" stroke-width="22" stroke-linecap="round"/></g>
+<g id="bArmR"><line x1="250" y1="215" x2="294" y2="262" stroke="var(--accent2)" stroke-width="22" stroke-linecap="round"/></g>
+<path d="M60 330 C40 190 120 100 180 100 C240 100 320 190 300 330 C296 392 250 402 180 402 C110 402 64 392 60 330Z" fill="var(--paper)" stroke="var(--accent)" stroke-width="6"/>
+<path d="M120 112 L104 62 L152 100Z M240 112 L256 62 L208 100Z" fill="var(--accent)"/>
+<ellipse class="eye" cx="140" cy="230" rx="22" ry="28" fill="var(--ink)"/><ellipse class="eye" cx="220" cy="230" rx="22" ry="28" fill="var(--ink)"/>
+<circle cx="148" cy="220" r="7" fill="#fff"/><circle cx="228" cy="220" r="7" fill="#fff"/>
+<path d="M150 300 Q180 326 210 300" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="108" cy="285" rx="16" ry="9" fill="var(--hot)" opacity=".5"/><ellipse cx="252" cy="285" rx="16" ry="9" fill="var(--hot)" opacity=".5"/>
+</g></g></svg>"""
 
-def shell(spec_json: str) -> str:
+
+def shell(spec_json: str, lay: str = 'classic', buddy: str = 'nuro') -> str:
+    BUD = BLOB if buddy == 'blob' else NURO
     gsap = (HERE.parent / "node_modules/gsap/dist/gsap.min.js").read_text()
     js = (HERE / "engine.js").read_text().replace("__SPEC__", spec_json)
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>
-<div id="stage"><div id="bg"></div><div id="tracker"></div><div id="brand"></div><img id="logo"/>
-<div id="title"></div><div id="art"></div><div id="characters">{SAMI}{NURO}</div><div id="cap"></div></div>
+<div id="stage" class="L-{lay}"><div id="bg"></div><div id="tracker"></div><div id="brand"></div><img id="logo"/>
+<div id="title"></div><div id="art"></div><div id="characters">{SAMI}{BUD}</div><div id="cap"></div></div>
 <script>{gsap}</script><script>{js}</script></body></html>"""
 
 
@@ -118,7 +134,7 @@ def build(spec: dict) -> str:
     logo = spec.get("brand", {}).get("logo_file")
     if logo and pathlib.Path(logo).exists():
         spec["brand"]["logo"] = "data:image/png;base64," + base64.b64encode(pathlib.Path(logo).read_bytes()).decode()
-    return shell(json.dumps(spec, ensure_ascii=False))
+    return shell(json.dumps(spec, ensure_ascii=False), spec.get('layout', 'classic'), (spec.get('chars') or {}).get('buddy', 'nuro'))
 
 
 if __name__ == "__main__":

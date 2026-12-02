@@ -59,7 +59,7 @@ function budPose(name, at) {
   tl.to('#bArmR', { rotation: p.ar, duration: .3, ease: 'back.out(2)' }, at); tl.to('#bArmL', { rotation: p.al, duration: .3, ease: 'back.out(2)' }, at);
   tl.to('#bBody', { rotation: p.r, duration: .3, ease: 'back.out(2)' }, at);
 }
-if (CH.buddy === 'nuro') { gsap.set('#bArmR', { svgOrigin: '250 215' }); gsap.set('#bArmL', { svgOrigin: '110 215' }); gsap.set('#bBody', { svgOrigin: '180 330' }); }
+if (CH.buddy === 'nuro' || CH.buddy === 'blob') { gsap.set('#bArmR', { svgOrigin: '250 215' }); gsap.set('#bArmL', { svgOrigin: '110 215' }); gsap.set('#bBody', { svgOrigin: '180 330' }); }
 // idle motion + blinking
 tl.to('#inner', { y: -6, duration: .6, yoyo: true, repeat: Math.ceil(TOTAL / .6), ease: 'sine.inOut' }, 0);
 tl.to('#bFloat', { y: -14, duration: 1.1, yoyo: true, repeat: Math.ceil(TOTAL / 1.1), ease: 'sine.inOut' }, 0);
