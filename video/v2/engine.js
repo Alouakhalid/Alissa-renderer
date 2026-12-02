@@ -145,7 +145,7 @@ function mk(n, par, sc) {
   }
   if (k === 'compare') { // two columns: left (bad/before) vs right (good/after)
     e = el('div', 'cmp', '', par);
-    ['left', 'right'].forEach((side, si) => { const d = n[side] || {}; const c = el('div', 'cmpc ' + (si ? 'good' : 'bad'), '', e); const h = el('div', 'cmph', esc(d.title || ''), c); h.dir = 'auto'; (d.items || []).forEach((t) => { const r = el('div', 'cmpi', `<b>${si ? '\u2713' : '\u2717'}</b><span>${esc(t)}</span>`, c); $('span', r).dir = 'auto'; reg.fits.push($('span', r)); }); });
+    ['left', 'right'].forEach((side, si) => { const d = n[side] || {}; const c = el('div', 'cmpc ' + (n.verdict ? (si ? 'good' : 'bad') : (si ? 'good' : 'neu')), '', e); const h = el('div', 'cmph', esc(d.title || ''), c); h.dir = 'auto'; (d.items || []).forEach((t) => { const r = el('div', 'cmpi', `<b>${n.verdict ? (si ? '\u2713' : '\u2717') : '\u2022'}</b><span>${esc(t)}</span>`, c); $('span', r).dir = 'auto'; reg.fits.push($('span', r)); }); });
     return common(e);
   }
   e = el('div', 'txt', esc(n.text || ''), par); return common(e);

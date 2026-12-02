@@ -51,7 +51,7 @@ def stage_for(b, t0, t1):
     if k == "cards" and items:
         return [{"k": "cards", "at": a, "items": items}], []
     if k == "compare" and b.get("left") and b.get("right"):
-        return [{"k": "compare", "at": a, "left": {"title": b["left"]["title"], "items": b["left"].get("items", [])[:3]}, "right": {"title": b["right"]["title"], "items": b["right"].get("items", [])[:3]}}], []
+        return [{"k": "compare", "at": a, "verdict": bool(b.get("verdict")), "left": {"title": b["left"]["title"], "items": b["left"].get("items", [])[:3]}, "right": {"title": b["right"]["title"], "items": b["right"].get("items", [])[:3]}}], []
     if k == "bars" and b.get("bars"):
         return [{"k": "bars", "at": a, "items": [{"l": str(x[0]), "v": int(x[1])} for x in b["bars"][:5]], "hl": [len(b["bars"][:5]) - 1]}], []
     if k == "steps" and len(items) >= 2:
