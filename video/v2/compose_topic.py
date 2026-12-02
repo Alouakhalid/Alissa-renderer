@@ -75,6 +75,9 @@ def main():
     avoid = sys.argv[sys.argv.index("--avoid") + 1].split(",") if "--avoid" in sys.argv else []
     voice = sys.argv[sys.argv.index("--voice") + 1] if "--voice" in sys.argv else "ar-EG-ShakirNeural"
     beats = src["beats"]; style = pick_style(src.get("topic", "x"), avoid)
+    st = src.get("style") or {}
+    for k, opts in (("theme", THEMES), ("layout", LAYOUTS), ("buddy", BUDDIES), ("narrator", ["sami", "none"])):
+        if st.get(k) in opts: style[k] = st[k]
     t = 0.0; scenes = []; caps = []; wavs = []
     for i, b in enumerate(beats):
         mp3 = out / f"b{i}.mp3"; wav = out / f"b{i}.wav"

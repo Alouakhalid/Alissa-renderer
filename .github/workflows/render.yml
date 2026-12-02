@@ -39,12 +39,24 @@ jobs:
           VID: ${{ inputs.id }}
           VOICE: ${{ inputs.voice }}
         run: |
+          if python3 -c "import json,sys;sys.exit(0 if 'beats' in json.load(open('/tmp/spec.json')) else 1)"; then
+            # v2 engine: Egyptian TTS with real word timestamps is the clock; style comes from the plan
+            pip install -q edge-tts
+            python3 video/v2/compose_topic.py /tmp/spec.json /tmp/v2out
+            python3 video/v2/engine.py /tmp/v2out/spec.json /tmp/$VID.html
+            FPS=$(python3 -c "import json;print(60 if json.load(open('/tmp/v2out/spec.json'))['duration']<=50 else 30)")
+            python3 video/v2/render2.py /tmp/$VID.html /tmp/$VID.mp4 --fps $FPS --audio /tmp/v2out/audio.m4a
+            VOICE=done
+          fi
+          if [ "$VOICE" = "done" ]; then echo "v2 rendered"
+          else
           python3 video/compose.py /tmp/spec.json /tmp/$VID.html
           if [ -n "$VOICE" ]; then
             python3 video/tts.py /tmp/spec.json /tmp/$VID.wav "$VOICE"
             python3 video/render.py /tmp/$VID.html /tmp/$VID.mp4 30 /tmp/$VID.wav
           else
             python3 video/render.py /tmp/$VID.html /tmp/$VID.mp4 30
+          fi
           fi
       - name: push MP4 back to the private repo
         env:
