@@ -41,6 +41,8 @@ const CH = SPEC.chars || { narrator: 'sami', buddy: 'nuro' };
 const nar = $('#narrator'), bud = $('#buddy');
 if (CH.narrator === 'none') nar.style.display = 'none';
 if (CH.buddy === 'none') bud.style.display = 'none';
+// Mirror via GSAP, not CSS: a CSS scaleX(-1) is decomposed by GSAP into rotation 180 + scaleY -1, so the first rotation tween turned Sami upside down (RAG video, Dec 3).
+if (SPEC.layout === 'flip') gsap.set('#narrator', { scaleX: -1, rotation: 0, scaleY: 1 });
 if (CH.narrator === 'sami') {
   gsap.set('#armR', { svgOrigin: '200 232' }); gsap.set('#armL', { svgOrigin: '200 232' });
   gsap.set('#foreR', { svgOrigin: '200 312' }); gsap.set('#foreL', { svgOrigin: '200 312' });

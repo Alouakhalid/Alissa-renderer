@@ -74,7 +74,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-f
 .kw-w{display:inline-block;font-style:normal}.kw-w.kk{color:var(--accent);text-shadow:0 0 22px var(--accent)}
 .fx .box,.fx .doc{box-shadow:0 10px 40px rgba(0,0,0,.35),0 0 38px color-mix(in srgb,var(--accent) 28%,transparent)}
 .fx #art{perspective:1300px}.fx .scene{transform-style:preserve-3d}
-.L-flip #narrator{left:auto;right:30px;transform:scaleX(-1)}.L-flip #buddy{right:auto;left:40px}.L-flip #brand{left:auto;right:60px}.L-flip #logo{right:auto;left:56px}
+.L-flip #narrator{left:auto;right:30px}.L-flip #buddy{right:auto;left:40px}.L-flip #brand{left:auto;right:60px}.L-flip #logo{right:auto;left:56px}
 .L-broadcast #cap{left:0;right:0;top:1630px;height:210px;background:var(--capbg,rgba(10,8,6,.85));border-top:6px solid var(--accent)}.L-broadcast .capline span{background:transparent;border:0;border-radius:0;max-width:990px;padding:0 10px}
 .L-bigtop .stitle{font-size:74px;line-height:1.08}.L-bigtop #title{top:105px;height:210px}.L-bigtop #art{top:350px;height:760px}.L-bigtop #narrator{transform:scale(.85);transform-origin:left bottom}
 """
