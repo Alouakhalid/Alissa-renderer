@@ -390,5 +390,17 @@ window.TOTAL = TOTAL;
 let GL = null; if (SPEC.gl && window.make3D) GL = window.make3D($('#gl'), 1080, 1920, 7);
 window.seek = (x) => { tl.totalTime(Math.min(Math.max(0, x), TOTAL), false);
   if (GL) { const sc = SPEC.scenes; let i = sc.findIndex((s) => x >= s.start && x < s.end); if (i < 0) i = sc.length - 1; const s = sc[i]; GL.render(x, i, (x - (s.end - 1.1)) / 1.0); } };
+// Orientation guard (Dec 3: Sami rendered upside down for a whole video): characters must never be flipped vertically.
+try {
+  [0.05, 0.3, 0.6, 0.95].forEach((f) => {
+    window.seek(TOTAL * f);
+    ['narrator', 'buddy'].forEach((id) => {
+      const e = document.getElementById(id); if (!e || e.style.display === 'none') return;
+      const m = new DOMMatrixReadOnly(getComputedStyle(e).transform === 'none' ? undefined : getComputedStyle(e).transform);
+      if (m.d < 0) problems.push(id + ' is flipped upside down at ' + (TOTAL * f).toFixed(1) + 's');
+    });
+  });
+  window.seek(0);
+} catch (err) {}
 window.QA = () => problems;
 window.DBG = () => scenes.map((sc) => ({ i: sc.i, k: sc.k, body: (() => { const b = $('.artbody', sc.inner); return [b.offsetWidth, b.offsetHeight]; })(), arrows: (sc.svgPaths || []).filter((p) => p.p1).map((p) => [p.p1, p.p2]) }));
