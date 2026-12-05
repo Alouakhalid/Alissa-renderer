@@ -347,6 +347,22 @@ scenes.forEach((sc) => {
   if (sp.getBoundingClientRect().height > 154 || sp.getBoundingClientRect().width > 992) problems.push('caption too big: ' + c.t.slice(0, 30));
 });
 
+// Placeholder guard (Dec 5, parent review): grey skeleton bars read as "still loading", not content.
+try {
+  const bars = document.querySelectorAll('.cards .card .skel');
+  if (bars.length) problems.push(bars.length + ' placeholder skeleton bar(s) inside cards');
+} catch (err) {}
+
+// Caption safe area (Dec 5): no caption may sit closer than 40px to the frame edge on a 1080-wide frame.
+try {
+  [...captionBox.children].forEach((line, i) => {
+    const c = (SPEC.captions || [])[i]; const sp2 = line.firstChild; if (!c || !sp2) return;
+    const r = sp2.getBoundingClientRect(), pb = captionBox.getBoundingClientRect();
+    const l = r.left - pb.left, rt = pb.right - r.right;
+    if (l < 40 || rt < 40) problems.push('caption too close to the frame edge (' + Math.round(Math.min(l, rt)) + 'px): ' + c.t.slice(0, 30));
+  });
+} catch (err) {}
+
 // ---------- FX layer (SPEC.fx): depth, camera, light, particles, ring-draw ----------
 if (SPEC.fx) {
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
