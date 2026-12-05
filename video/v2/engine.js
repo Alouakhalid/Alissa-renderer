@@ -107,7 +107,7 @@ function mk(n, par, sc) {
     e = el('div', 'doc', '', par);
     if (n.title) { const t = el('div', 'dtitle', esc(n.title), e); t.dir = 'auto'; }
     if (n.lines) n.lines.forEach((ln) => { const l = el('div', 'dline' + (ln.hl ? ' hl' : ''), esc(ln.t ?? ln), e); l.dir = 'auto'; reg.fits.push(l); });
-    else for (let i = 0; i < (n.skeleton || 4); i++) { const l = el('div', 'skel', '', e); l.style.width = (92 - ((i * 23) % 40)) + '%'; }
+    else if (n.skeleton) for (let i = 0; i < n.skeleton; i++) { const l = el('div', 'skel', '', e); l.style.width = (92 - ((i * 23) % 40)) + '%'; }
     reg.boxes.push(e);
     return common(e);
   }
@@ -143,7 +143,14 @@ function mk(n, par, sc) {
   if (k === 'cards') { // stack of small document cards (chunks); stagger = each card lands on its own beat (kills the dead middle of long scenes)
     e = el('div', 'cards', '', par);
     const step = n.step || 0.55, base = n.at != null ? n.at : 0;
-    const kids = (n.items || []).map((t, i) => { const c = el('div', 'card' + ((n.hl || []).includes(i) ? ' hl' : ''), '', e); const h = el('div', 'ctag', esc(t), c); h.dir = 'auto'; for (let j = 0; j < 3; j++) { const l = el('div', 'skel', '', c); l.style.width = (90 - j * 18) + '%'; } return c; });
+    const kids = (n.items || []).map((it, i) => {
+      const t = typeof it === 'string' ? it : (it.t ?? it.title ?? '');
+      const sub = typeof it === 'string' ? null : (it.sub ?? it.s ?? null);
+      const c = el('div', 'card' + ((n.hl || []).includes(i) ? ' hl' : ''), '', e);
+      const h = el('div', 'ctag', esc(t), c); h.dir = 'auto'; reg.fits.push(h);
+      // no placeholder skeleton bars: a card carries its title chip and, when the spec gives one, a real line
+      if (sub) { const l = el('div', 'csub', esc(sub), c); l.dir = 'auto'; reg.fits.push(l); }
+      return c; });
     if (n.stagger && kids.length) { n.in = 'none'; kids.forEach((c, i) => reg.anims.push({ e: c, n: { at: base + i * step, in: 'pop' }, sc })); }
     return common(e);
   }
