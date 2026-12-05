@@ -60,7 +60,7 @@ def stage_for(b, t0, t1):
     if k == "steps" and len(items) >= 2:
         st, ar = [], []
         for i, it in enumerate(items[:3]):
-            st.append({"k": "box", "id": f"s{i}", "at": a + i * span * 0.25, "text": it, "tone": ["glass", "hot", "accent"][i % 3], "icon": icon if i == 0 else None})
+            st.append({"k": "box", "id": f"s{i}", "at": a + i * span * 0.25, "text": it, "tone": ["glass", "glass", "accent"][i % 3], "icon": icon if i == 0 else None})
             if i: ar.append({"from": f"s{i-1}", "to": f"s{i}", "at": a + i * span * 0.25 + 0.2})
         for s in st:
             if s["icon"] is None: del s["icon"]
