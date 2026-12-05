@@ -353,6 +353,12 @@ try {
   if (bars.length) problems.push(bars.length + ' placeholder skeleton bar(s) inside cards');
 } catch (err) {}
 
+// Raw-JSON guard (Dec 5: a cards item passed as {t,sub} rendered as its JSON source on screen).
+try {
+  const txt = document.body.innerText || '';
+  if (txt.indexOf('{\"') >= 0 || txt.indexOf("{'") >= 0) problems.push('raw JSON visible in a scene');
+} catch (err) {}
+
 // Caption safe area (Dec 5): no caption may sit closer than 40px to the frame edge on a 1080-wide frame.
 try {
   [...captionBox.children].forEach((line, i) => {
