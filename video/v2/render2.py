@@ -22,7 +22,8 @@ cmd("Emulation.setDeviceMetricsOverride", width=1080, height=1920, deviceScaleFa
 cmd("Page.navigate", url="file://" + os.path.abspath(a.html)); time.sleep(2.5)
 total = ev("window.TOTAL"); probs = ev("window.QA()") or []
 print("QA problems:", len(probs))
-if os.environ.get("DBG"): print(ev(os.environ["DBG"])); [print(" -", x) for x in probs]
+for _x in probs: print(" - QA:", _x)
+if os.environ.get("DBG"): print(ev(os.environ["DBG"]))
 if probs and not a.force: ws.close(); p.terminate(); sys.exit(3)
 if a.frames:
     base = os.path.splitext(a.out)[0]
