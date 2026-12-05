@@ -47,7 +47,9 @@ def stage_for(b, t0, t1):
     k = b.get("kind", "hero"); span = t1 - t0
     a = t0 + 0.3; a2 = t0 + max(0.9, span * 0.5)
     icon = b.get("icon", "bulb")
-    items = [str(x) for x in (b.get("items") or [])][:4]
+    items = [({"t": str(x.get("t") or x.get("title") or ""), "sub": str(x.get("sub") or x.get("s") or "")} if isinstance(x, dict) else str(x)) for x in (b.get("items") or [])][:4]
+    if k != "cards":  # only the cards scene takes {t, sub}; everything else needs plain strings
+        items = [x["t"] if isinstance(x, dict) else x for x in items]
     if k == "cards" and items:
         # stagger the cards across the first ~60% of the scene so a long scene has no dead middle, plus a late pulse
         return [{"k": "cards", "at": a, "stagger": True, "step": max(0.5, span * 0.18), "pulse2": t0 + span * 0.62, "items": items}], []
